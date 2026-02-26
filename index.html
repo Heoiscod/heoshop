@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Heo-Shop | Premium Gaming Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --primary: #7c3aed;
+  --primary-dark: #5b21b6;
+  --primary-light: #a78bfa;
+  --primary-ultra: #ede9fe;
+  --pink: #ec4899;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --white: #ffffff;
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
+  --bg: #f9f7ff;
+  --bg2: #f3f4f6;
+  --border: rgba(124,58,237,0.15);
+  --border2: #e5e7eb;
+  --shadow-xs: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-md: 0 8px 32px rgba(124,58,237,0.12);
+  --shadow-lg: 0 20px 60px rgba(124,58,237,0.18);
+  --r: 12px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:15px; }
+body { font-family:var(--font-body); background:var(--bg); color:var(--text); overflow-x:hidden; line-height:1.65; }
+img { max-width:100%; display:block; }
+a { text-decoration:none; color:inherit; }
+button { font-family:inherit; cursor:pointer; border:none; outline:none; }
+input, textarea, select { font-family:inherit; outline:none; border:none; }
+.hidden { display:none !important; }
+
+::-webkit-scrollbar { width:7px; }
+::-webkit-scrollbar-track { background:var(--primary-ultra); }
+::-webkit-scrollbar-thumb { background:var(--primary); border-radius:8px; }
+::-webkit-scrollbar-thumb:hover { background:var(--primary-dark); }
+
+/* LOADING */
+#loadScreen {
+  position:fixed; inset:0; z-index:9999;
+  background:linear-gradient(135deg,#f5f3ff,#fff 50%,#f5f3ff);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem;
+  transition:opacity 0.4s ease, visibility 0.4s ease;
+}
+#loadScreen.out { opacity:0; visibility:hidden; }
+.load-logo { font-family:var(--font-head); font-size:2.4rem; font-weight:800; background:linear-gradient(135deg,var(--primary),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.load-track { width:180px; height:4px; background:#e5e7eb; border-radius:99px; overflow:hidden; }
+.load-bar { height:100%; width:0; background:linear-gradient(90deg,var(--primary),var(--pink)); border-radius:99px; animation:loadFill 0.7s ease forwards; }
+@keyframes loadFill { 0%{width:0} 100%{width:100%} }
+.load-text { font-size:.85rem; color:var(--text-muted); letter-spacing:.05em; }
+
+/* PARTICLES */
+#particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.particle {
+  position:absolute; border-radius:50%;
+  background:var(--primary); opacity:.08;
+  animation:particleDrift linear infinite;
+}
+@keyframes particleDrift {
+  0%   { transform:translateY(100vh) scale(0); opacity:0; }
+  10%  { opacity:.1; }
+  90%  { opacity:.06; }
+  100% { transform:translateY(-120px) scale(1.2); opacity:0; }
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; width:100%; z-index:800;
+  background:rgba(255,255,255,0.93);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:box-shadow .3s var(--ease);
+}
+nav.scrolled { box-shadow:0 4px 30px rgba(124,58,237,0.1); }
+.nav-container {
+  max-width:1240px; margin:0 auto; padding:.9rem 2rem;
+  display:flex; align-items:center; gap:1.5rem;
+}
+.logo {
+  font-family:var(--font-head); font-size:1.55rem; font-weight:800; white-space:nowrap;
+  background:linear-gradient(135deg,var(--primary),var(--pink));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  display:flex; align-items:center; gap:.5rem;
+}
+.logo-icon { -webkit-text-fill-color:var(--primary); font-size:1.3rem; }
+.nav-links { display:flex; gap:1.8rem; align-items:center; flex:1; justify-content:center; }
+.nav-link {
+  color:var(--text-muted); font-weight:500; font-size:.9rem;
+  position:relative; padding:.25rem 0;
+  transition:color .25s;
+}
+.nav-link::after {
+  content:''; position:absolute; bottom:-3px; left:0; width:0; height:2px;
+  background:linear-gradient(90deg,var(--primary),var(--pink));
+  border-radius:99px; transition:width .3s var(--ease);
+}
+.nav-link:hover, .nav-link.active { color:var(--primary); }
+.nav-link:hover::after, .nav-link.active::after { width:100%; }
+.nav-actions { display:flex; align-items:center; gap:.6rem; margin-left:auto; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex; align-items:center; gap:.45rem;
+  padding:.6rem 1.3rem; border-radius:var(--r); font-weight:600; font-size:.875rem;
+  transition:all .25s var(--ease); position:relative; overflow:hidden;
+}
+.btn::before {
+  content:''; position:absolute; inset:0; background:rgba(255,255,255,0.15);
+  transform:translateX(-100%) skewX(-15deg); transition:transform .4s var(--ease);
+}
+.btn:hover::before { transform:translateX(200%) skewX(-15deg); }
+.btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; box-shadow:0 4px 14px rgba(124,58,237,.35); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(124,58,237,.4); }
+.btn-outline { background:transparent; border:2px solid var(--primary); color:var(--primary); }
+.btn-outline:hover { background:var(--primary); color:#fff; transform:translateY(-2px); box-shadow:0 8px 24px rgba(124,58,237,.3); }
+.btn-ghost { background:transparent; color:var(--text-muted); }
+.btn-ghost:hover { background:var(--primary-ultra); color:var(--primary); }
+.btn-danger { background:linear-gradient(135deg,var(--red),#c53030); color:#fff; }
+.btn-danger:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(239,68,68,.4); }
+.btn-success { background:linear-gradient(135deg,var(--green),#047857); color:#fff; }
+.btn-sm { padding:.4rem 1rem; font-size:.8rem; }
+.btn-lg { padding:.85rem 2rem; font-size:1rem; }
+.btn-full { width:100%; justify-content:center; }
+
+.cart-btn {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; border-radius:var(--r); background:var(--primary-ultra);
+  color:var(--primary); font-size:1.1rem; cursor:pointer;
+  transition:all .25s var(--ease);
+}
+.cart-btn:hover { background:var(--primary); color:#fff; transform:scale(1.07); }
+.cart-count {
+  position:absolute; top:-5px; right:-5px;
+  background:var(--pink); color:#fff; border-radius:50%;
+  width:18px; height:18px; display:flex; align-items:center; justify-content:center;
+  font-size:.65rem; font-weight:700; border:2px solid #fff;
+  transition:transform .2s var(--ease);
+}
+.cart-count.bump { animation:bump .3s var(--ease); }
+@keyframes bump { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+.icon-btn {
+  width:38px; height:38px; border-radius:var(--r); display:flex; align-items:center; justify-content:center;
+  background:var(--primary-ultra); color:var(--primary); font-size:1rem; cursor:pointer;
+  transition:all .25s var(--ease);
+}
+.icon-btn:hover { background:var(--primary); color:#fff; transform:scale(1.07); }
+.mobile-menu-btn { display:none; }
+
+/* MOBILE NAV */
+.mobile-nav {
+  position:fixed; top:0; left:-100%; width:min(320px,85vw); height:100%;
+  background:#fff; z-index:900;
+  box-shadow:5px 0 40px rgba(0,0,0,0.12);
+  transition:left .35s var(--ease);
+  display:flex; flex-direction:column;
+}
+.mobile-nav.open { left:0; }
+.mobile-nav-head {
+  padding:1.5rem 1.75rem;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  display:flex; align-items:center; justify-content:space-between; color:#fff;
+}
+.mobile-nav-head .logo { -webkit-text-fill-color:#fff; background:none; color:#fff; }
+.mobile-nav-close { background:rgba(255,255,255,.2); border:none; color:#fff; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.mobile-nav-links { padding:1.5rem 1rem; flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:.25rem; }
+.mobile-nav-links a {
+  display:flex; align-items:center; gap:.75rem; padding:.85rem 1rem;
+  color:var(--text); font-weight:500; border-radius:var(--r);
+  transition:all .25s var(--ease);
+}
+.mobile-nav-links a i { width:18px; color:var(--primary); }
+.mobile-nav-links a:hover { background:var(--primary-ultra); color:var(--primary); transform:translateX(4px); }
+.mob-nav-foot { padding:1rem 1.75rem; border-top:1px solid var(--border2); display:flex; gap:.75rem; flex-direction:column; }
+.mob-nav-foot .mob-auth-logged-out { display:flex; gap:.75rem; }
+
+.overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:899;
+  opacity:0; visibility:hidden; transition:all .3s;
+  backdrop-filter:blur(4px);
+}
+.overlay.show { opacity:1; visibility:visible; }
+
+/* HERO */
+.hero {
+  min-height:92vh; padding:7rem 2rem 4rem; position:relative;
+  display:flex; align-items:center; overflow:hidden;
+  background:linear-gradient(135deg,#f5f3ff 0%,#fff 55%,#fdf2ff 100%);
+  z-index:1;
+}
+.hero-bg-shape {
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:.18; pointer-events:none;
+  animation:shapePulse 6s ease-in-out infinite alternate;
+}
+.hero-bg-shape:nth-child(1) { width:500px;height:500px; background:var(--primary); top:-100px;right:-80px; }
+.hero-bg-shape:nth-child(2) { width:350px;height:350px; background:var(--pink); bottom:-60px;left:-60px; animation-delay:-3s; }
+@keyframes shapePulse { from{transform:scale(1) rotate(0deg)} to{transform:scale(1.15) rotate(15deg)} }
+
+.hero-container { max-width:1240px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; position:relative; z-index:2; }
+
+.hero-badge {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(124,58,237,.1); color:var(--primary);
+  padding:.4rem 1rem; border-radius:99px; font-size:.8rem; font-weight:600;
+  margin-bottom:1.25rem; border:1px solid rgba(124,58,237,.2);
+  animation:fadeDown .6s var(--ease) both;
+}
+.hero h1 {
+  font-family:var(--font-head); font-size:clamp(2.2rem,4vw,3.8rem); font-weight:800; line-height:1.1;
+  background:linear-gradient(135deg,var(--primary),var(--pink));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:1.25rem;
+  animation:fadeUp .7s .1s var(--ease) both;
+}
+.hero-sub { font-size:1.1rem; color:var(--text-muted); margin-bottom:2rem; max-width:440px; line-height:1.7; animation:fadeUp .7s .2s var(--ease) both; }
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; animation:fadeUp .7s .3s var(--ease) both; }
+.hero-stats { display:flex; gap:2rem; margin-top:2.5rem; animation:fadeUp .7s .4s var(--ease) both; }
+.hero-stat-num { font-family:var(--font-head); font-size:1.6rem; font-weight:800; color:var(--primary); }
+.hero-stat-label { font-size:.78rem; color:var(--text-muted); font-weight:500; }
+
+.hero-visual { animation:fadeLeft .8s .2s var(--ease) both; }
+.hero-card-wrap { position:relative; }
+.hero-main-card {
+  background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(236,72,153,.08));
+  border-radius:var(--r-xl); padding:2.5rem;
+  border:2px solid rgba(124,58,237,.18);
+  box-shadow:0 20px 60px rgba(124,58,237,.15);
+  display:flex; flex-direction:column; align-items:center; gap:1.5rem;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+.hero-trophy-icon { font-size:7rem; color:var(--primary); filter:drop-shadow(0 8px 24px rgba(124,58,237,.4)); }
+.hero-floating-badge {
+  position:absolute; background:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.12); border-radius:var(--r);
+  padding:.7rem 1rem; display:flex; align-items:center; gap:.6rem;
+  font-size:.8rem; font-weight:600; white-space:nowrap;
+  animation:floatBadge 3s ease-in-out infinite;
+}
+@keyframes floatBadge { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+.hero-floating-badge:nth-child(2) { top:-20px; right:-24px; animation-delay:-.5s; }
+.hero-floating-badge:nth-child(3) { bottom:30px; left:-28px; animation-delay:-1.5s; }
+.fb-dot { width:10px; height:10px; border-radius:50%; background:var(--green); flex-shrink:0; }
+.fb-dot.pink { background:var(--pink); }
+
+/* TICKER */
+.ticker-wrap {
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; padding:.55rem 0; overflow:hidden; position:relative; z-index:2;
+}
+.ticker-inner { display:flex; gap:3rem; animation:ticker 25s linear infinite; white-space:nowrap; width:max-content; }
+.ticker-item { display:flex; align-items:center; gap:.6rem; font-size:.82rem; font-weight:500; }
+.ticker-item i { color:rgba(255,255,255,.7); }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* SECTIONS */
+section { position:relative; z-index:1; }
+.section-pad { padding:5.5rem 2rem; }
+.section-center { max-width:1240px; margin:0 auto; }
+.section-header { text-align:center; margin-bottom:3.5rem; }
+.section-tag {
+  display:inline-flex; align-items:center; gap:.45rem;
+  background:var(--primary-ultra); color:var(--primary);
+  padding:.3rem .85rem; border-radius:99px; font-size:.78rem; font-weight:600; margin-bottom:.75rem;
+}
+.section-title {
+  font-family:var(--font-head); font-size:clamp(1.8rem,3vw,2.8rem); font-weight:800;
+  background:linear-gradient(135deg,var(--primary),var(--pink));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:.75rem;
+}
+.section-sub { color:var(--text-muted); font-size:1rem; max-width:520px; margin:0 auto; }
+
+/* SHOP CONTROLS */
+.shop-controls {
+  max-width:1240px; margin:0 auto 2.5rem;
+  display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
+}
+.search-box { flex:1; min-width:220px; position:relative; }
+.search-box i { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:.9rem; }
+.search-box input {
+  width:100%; padding:.7rem 1rem .7rem 2.75rem;
+  background:#fff; border:2px solid var(--border2);
+  border-radius:var(--r); font-size:.875rem; color:var(--text);
+  transition:border-color .25s;
+}
+.search-box input:focus { border-color:var(--primary); }
+.search-box input::placeholder { color:var(--text-light); }
+.filter-tabs { display:flex; gap:.5rem; flex-wrap:wrap; }
+.filter-tab {
+  padding:.45rem 1rem; border-radius:99px; font-size:.8rem; font-weight:600; cursor:pointer;
+  background:#fff; border:2px solid var(--border2); color:var(--text-muted);
+  transition:all .25s var(--ease);
+}
+.filter-tab.active, .filter-tab:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+.sort-select {
+  padding:.65rem 1rem; border-radius:var(--r); border:2px solid var(--border2);
+  background:#fff; color:var(--text); font-size:.875rem; cursor:pointer;
+  transition:border-color .25s;
+}
+.sort-select:focus { border-color:var(--primary); }
+
+/* PRODUCT GRID */
+.products-bg { background:#fff; }
+.product-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1.75rem;
+}
+.product-card {
+  background:#fff; border-radius:var(--r-lg); overflow:hidden;
+  border:1px solid var(--border2);
+  box-shadow:var(--shadow-xs);
+  transition:all .3s var(--ease);
+  position:relative;
+  animation:cardIn .5s var(--ease) both;
+}
+.product-card:hover { transform:translateY(-8px); box-shadow:var(--shadow-lg); border-color:var(--border); }
+@keyframes cardIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.product-img {
+  height:190px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,var(--primary-ultra),rgba(167,139,250,.3));
+  display:flex; align-items:center; justify-content:center;
+}
+.product-img-icon { font-size:3.5rem; color:var(--primary); filter:drop-shadow(0 4px 12px rgba(124,58,237,.3)); transition:transform .4s var(--ease); }
+.product-card:hover .product-img-icon { transform:scale(1.15) rotate(-5deg); }
+.product-badge {
+  position:absolute; top:12px; right:12px;
+  padding:.28rem .7rem; border-radius:99px; font-size:.72rem; font-weight:700;
+  color:#fff; letter-spacing:.03em;
+}
+.badge-sale { background:var(--red); }
+.badge-new  { background:var(--green); }
+.badge-hot  { background:var(--orange); }
+.badge-pct  { background:var(--pink); }
+.product-wishlist {
+  position:absolute; top:12px; left:12px; width:32px; height:32px;
+  background:rgba(255,255,255,.85); border-radius:50%; display:flex; align-items:center; justify-content:center;
+  color:var(--text-muted); font-size:.85rem; cursor:pointer;
+  transition:all .25s var(--ease); opacity:0;
+}
+.product-card:hover .product-wishlist { opacity:1; }
+.product-wishlist.active, .product-wishlist:hover { color:var(--red); background:#fff; }
+.product-body { padding:1.3rem; }
+.product-cat { font-size:.72rem; font-weight:600; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:.3rem; }
+.product-name { font-family:var(--font-head); font-size:1rem; font-weight:700; margin-bottom:.3rem; color:var(--text); }
+.product-desc { font-size:.82rem; color:var(--text-muted); margin-bottom:.9rem; }
+.product-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.product-price { font-family:var(--font-head); font-size:1.3rem; font-weight:800; color:var(--primary); }
+.product-old-price { font-size:.8rem; color:var(--text-light); text-decoration:line-through; }
+.product-rating { display:flex; align-items:center; gap:.3rem; font-size:.78rem; color:var(--text-muted); }
+.product-rating i { color:#fbbf24; }
+.product-add {
+  width:100%; padding:.7rem; border-radius:var(--r);
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; font-weight:600; font-size:.875rem;
+  display:flex; align-items:center; justify-content:center; gap:.5rem;
+  transition:all .25s var(--ease); position:relative; overflow:hidden;
+}
+.product-add::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,.15); transform:translateX(-100%) skewX(-15deg); transition:transform .4s var(--ease); }
+.product-add:hover::before { transform:translateX(200%) skewX(-15deg); }
+.product-add:hover { box-shadow:0 8px 24px rgba(124,58,237,.4); transform:translateY(-1px); }
+
+/* FEATURES STRIP */
+.features-strip {
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; padding:2.75rem 2rem;
+}
+.features-grid {
+  max-width:1240px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2rem;
+}
+.feature-item { display:flex; align-items:center; gap:1rem; }
+.feature-icon-wrap {
+  width:52px; height:52px; border-radius:var(--r); flex-shrink:0;
+  background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center;
+  font-size:1.35rem;
+}
+.feature-name { font-family:var(--font-head); font-weight:700; font-size:.95rem; margin-bottom:.15rem; }
+.feature-sub { font-size:.78rem; opacity:.75; }
+
+/* ABOUT */
+.about-bg { background:var(--bg); }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; }
+.about-visual {
+  background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(236,72,153,.08));
+  border-radius:var(--r-xl); padding:2.5rem;
+  border:2px solid var(--border);
+  display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;
+}
+.about-stat-card {
+  background:#fff; border-radius:var(--r); padding:1.5rem 1.25rem;
+  text-align:center; box-shadow:var(--shadow-sm);
+  transition:transform .25s var(--ease);
+}
+.about-stat-card:hover { transform:translateY(-4px); }
+.about-stat-num { font-family:var(--font-head); font-size:2rem; font-weight:800; color:var(--primary); }
+.about-stat-label { font-size:.78rem; color:var(--text-muted); font-weight:500; margin-top:.2rem; }
+.about-content h2 { font-family:var(--font-head); font-size:2rem; font-weight:800; color:var(--text); margin-bottom:1rem; line-height:1.2; }
+.about-content p { color:var(--text-muted); line-height:1.8; margin-bottom:1.5rem; font-size:.95rem; }
+.about-perks { display:flex; flex-direction:column; gap:.85rem; margin-bottom:2rem; }
+.perk { display:flex; align-items:center; gap:.75rem; font-weight:500; font-size:.9rem; }
+.perk i { color:var(--green); width:18px; }
+
+/* VOUCHES */
+.vouches-bg { background:#fff; }
+.vouch-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.75rem;
+}
+.vouch-card {
+  background:var(--bg); border-radius:var(--r-lg); padding:1.75rem;
+  border:1px solid var(--border2); transition:all .3s var(--ease);
+  position:relative; overflow:hidden;
+}
+.vouch-card::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:3px;
+  background:linear-gradient(90deg,var(--primary),var(--pink));
+  transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease);
+}
+.vouch-card:hover { box-shadow:var(--shadow-md); transform:translateY(-4px); }
+.vouch-card:hover::before { transform:scaleX(1); }
+.vouch-top { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+.vouch-avatar {
+  width:46px; height:46px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--pink));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:.95rem; font-family:var(--font-head);
+}
+.vouch-name { font-weight:700; font-size:.9rem; }
+.vouch-handle { font-size:.75rem; color:var(--text-muted); }
+.vouch-stars { color:#fbbf24; font-size:.9rem; margin-bottom:.75rem; }
+.vouch-text { font-size:.875rem; color:var(--text-muted); line-height:1.7; }
+.vouch-date { font-size:.73rem; color:var(--text-light); margin-top:.75rem; }
+
+/* CONTACT */
+.contact-bg { background:var(--bg); }
+.contact-wrap { display:grid; grid-template-columns:1fr 1.4fr; gap:4rem; align-items:start; }
+.contact-info h3 { font-family:var(--font-head); font-size:1.6rem; font-weight:800; margin-bottom:.75rem; }
+.contact-info p { color:var(--text-muted); line-height:1.7; margin-bottom:2rem; font-size:.95rem; }
+.contact-methods { display:flex; flex-direction:column; gap:1rem; }
+.contact-method {
+  display:flex; align-items:center; gap:1rem; padding:1rem;
+  background:#fff; border-radius:var(--r); border:1px solid var(--border2);
+  transition:all .25s var(--ease);
+}
+.contact-method:hover { border-color:var(--border); box-shadow:var(--shadow-sm); transform:translateX(4px); }
+.cm-icon {
+  width:40px; height:40px; border-radius:var(--r); flex-shrink:0;
+  background:var(--primary-ultra); display:flex; align-items:center; justify-content:center;
+  color:var(--primary); font-size:1rem;
+}
+.cm-label { font-size:.75rem; color:var(--text-muted); }
+.cm-value { font-weight:600; font-size:.875rem; }
+.contact-form-card {
+  background:#fff; border-radius:var(--r-lg); padding:2.5rem;
+  border:1px solid var(--border2); box-shadow:var(--shadow-sm);
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.field { margin-bottom:1.25rem; }
+.field label { display:block; font-weight:600; font-size:.83rem; color:var(--text); margin-bottom:.45rem; }
+.field input, .field textarea, .field select {
+  width:100%; padding:.75rem 1rem; border-radius:var(--r);
+  border:2px solid var(--border2); background:var(--bg); color:var(--text);
+  font-size:.875rem; transition:all .25s var(--ease);
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(124,58,237,.08); }
+.field textarea { min-height:110px; resize:vertical; }
+
+/* FOOTER */
+footer {
+  background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+  color:#fff; padding:4.5rem 2rem 2rem;
+}
+.footer-grid {
+  max-width:1240px; margin:0 auto;
+  display:grid; grid-template-columns:1.5fr repeat(3,1fr); gap:3rem;
+  margin-bottom:3rem;
+}
+.footer-brand .logo { -webkit-text-fill-color:#fff; background:none; color:#fff; margin-bottom:1rem; }
+.footer-brand p { font-size:.875rem; opacity:.8; line-height:1.7; max-width:260px; }
+.footer-social { display:flex; gap:.75rem; margin-top:1.25rem; }
+.footer-social a {
+  width:36px; height:36px; border-radius:var(--r); background:rgba(255,255,255,.15);
+  display:flex; align-items:center; justify-content:center; font-size:.9rem;
+  transition:all .25s var(--ease);
+}
+.footer-social a:hover { background:rgba(255,255,255,.3); transform:translateY(-2px); }
+.footer-col h4 { font-family:var(--font-head); font-weight:700; font-size:.95rem; margin-bottom:1.25rem; opacity:.95; }
+.footer-col a { display:block; font-size:.85rem; opacity:.75; margin-bottom:.6rem; transition:all .25s var(--ease); }
+.footer-col a:hover { opacity:1; transform:translateX(4px); }
+.footer-bottom {
+  max-width:1240px; margin:0 auto;
+  padding-top:1.5rem; border-top:1px solid rgba(255,255,255,.1);
+  display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+}
+.footer-bottom p { font-size:.82rem; opacity:.7; }
+.footer-badges { display:flex; gap:.5rem; }
+.footer-badge {
+  padding:.2rem .6rem; background:rgba(255,255,255,.15); border-radius:6px;
+  font-size:.72rem; font-weight:600; opacity:.8;
+}
+
+/* CART DRAWER */
+.cart-drawer {
+  position:fixed; top:0; right:-480px; width:min(460px,100vw); height:100%;
+  background:#fff; z-index:1000; box-shadow:-8px 0 60px rgba(0,0,0,.15);
+  transition:right .35s var(--ease);
+  display:flex; flex-direction:column;
+}
+.cart-drawer.open { right:0; }
+.cart-drawer-head {
+  padding:1.5rem; border-bottom:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.cart-drawer-head h3 { font-family:var(--font-head); font-size:1.2rem; font-weight:800; display:flex; align-items:center; gap:.6rem; }
+.cart-items-wrap { flex:1; overflow-y:auto; padding:1.25rem; display:flex; flex-direction:column; gap:1rem; }
+.cart-empty { text-align:center; padding:3rem 1rem; color:var(--text-muted); }
+.cart-empty i { font-size:3rem; opacity:.3; margin-bottom:1rem; display:block; }
+.cart-item {
+  display:flex; gap:1rem; padding:1rem;
+  background:var(--bg); border-radius:var(--r); border:1px solid var(--border2);
+  transition:all .25s var(--ease); animation:cartItemIn .3s var(--ease) both;
+}
+@keyframes cartItemIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.cart-item-thumb {
+  width:60px; height:60px; flex-shrink:0; border-radius:10px;
+  background:linear-gradient(135deg,var(--primary-ultra),rgba(167,139,250,.4));
+  display:flex; align-items:center; justify-content:center;
+  color:var(--primary); font-size:1.5rem;
+}
+.cart-item-body { flex:1; }
+.cart-item-name { font-weight:600; font-size:.875rem; margin-bottom:.3rem; }
+.cart-item-price { color:var(--primary); font-weight:700; font-size:.875rem; }
+.cart-item-controls { display:flex; align-items:center; gap:.6rem; margin-top:.5rem; }
+.qty-btn { width:26px; height:26px; border-radius:6px; background:var(--border2); display:flex; align-items:center; justify-content:center; font-size:.75rem; cursor:pointer; transition:all .2s; }
+.qty-btn:hover { background:var(--primary); color:#fff; }
+.qty-val { font-weight:700; font-size:.85rem; min-width:20px; text-align:center; }
+.cart-remove { margin-left:auto; color:var(--text-light); cursor:pointer; font-size:.85rem; transition:color .2s; }
+.cart-remove:hover { color:var(--red); }
+.cart-footer { padding:1.25rem; border-top:1px solid var(--border2); }
+.cart-summary { display:flex; justify-content:space-between; margin-bottom:.5rem; font-size:.875rem; color:var(--text-muted); }
+.cart-total-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; }
+.cart-total-label { font-family:var(--font-head); font-weight:700; font-size:1rem; }
+.cart-total-val { font-family:var(--font-head); font-weight:800; font-size:1.4rem; color:var(--primary); }
+.cart-promo { display:flex; gap:.6rem; margin-bottom:1rem; }
+.cart-promo input { flex:1; padding:.6rem .85rem; border-radius:var(--r); border:2px solid var(--border2); font-size:.825rem; transition:border-color .25s; }
+.cart-promo input:focus { border-color:var(--primary); }
+.cart-promo button { padding:.6rem 1rem; border-radius:var(--r); background:var(--primary-ultra); color:var(--primary); font-weight:600; font-size:.8rem; cursor:pointer; transition:all .25s; }
+.cart-promo button:hover { background:var(--primary); color:#fff; }
+
+/* ============================================================
+   AUTH MODALS — 2 SEPARATE MODALS (Login + Signup)
+   ============================================================ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1100;
+  display:flex; align-items:center; justify-content:center; padding:1rem;
+  opacity:0; visibility:hidden; transition:all .3s var(--ease);
+  backdrop-filter:blur(6px);
+}
+.modal-overlay.show { opacity:1; visibility:visible; }
+.modal {
+  background:#fff; border-radius:var(--r-xl); padding:2.75rem;
+  width:100%; max-width:440px; position:relative;
+  transform:scale(.94) translateY(20px); transition:transform .3s var(--ease);
+  box-shadow:0 30px 80px rgba(0,0,0,.2);
+  overflow:hidden;
+}
+.modal-overlay.show .modal { transform:scale(1) translateY(0); }
+.modal-close {
+  position:absolute; top:1.25rem; right:1.25rem;
+  width:32px; height:32px; border-radius:50%; background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-muted); transition:all .2s;
+}
+.modal-close:hover { background:var(--primary); color:#fff; }
+.modal-head { text-align:center; margin-bottom:2rem; }
+.modal-head .modal-icon { font-size:2.5rem; color:var(--primary); margin-bottom:.75rem; display:block; }
+.modal-head h3 { font-family:var(--font-head); font-size:1.5rem; font-weight:800; margin-bottom:.4rem; }
+.modal-head p { color:var(--text-muted); font-size:.875rem; }
+
+/* Auth form fields */
+.auth-field { margin-bottom:1.1rem; }
+.auth-field label { display:block; font-weight:600; font-size:.82rem; color:var(--text); margin-bottom:.4rem; }
+.auth-field input {
+  width:100%; padding:.78rem 1rem; border-radius:var(--r);
+  border:2px solid var(--border2); background:var(--bg); color:var(--text);
+  font-size:.875rem; transition:all .25s var(--ease);
+}
+.auth-field input:focus { border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(124,58,237,.08); }
+.auth-form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.modal-divider { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0; }
+.modal-divider::before, .modal-divider::after { content:''; flex:1; height:1px; background:var(--border2); }
+.modal-divider span { font-size:.78rem; color:var(--text-muted); white-space:nowrap; }
+.social-auth { display:flex; gap:.75rem; }
+.social-auth-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.7rem; border-radius:var(--r); border:2px solid var(--border2); font-size:.82rem; font-weight:600; cursor:pointer; transition:all .25s var(--ease); background:#fff; }
+.social-auth-btn:hover { border-color:var(--primary); color:var(--primary); }
+.forgot-link { float:right; font-size:.78rem; color:var(--primary); cursor:pointer; font-weight:600; }
+.forgot-link:hover { text-decoration:underline; }
+.form-footer-text { text-align:center; font-size:.82rem; color:var(--text-muted); margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border2); }
+.form-footer-text span { color:var(--primary); cursor:pointer; font-weight:700; }
+.form-footer-text span:hover { text-decoration:underline; }
+.auth-submit { width:100%; padding:.82rem; border-radius:var(--r); border:none; cursor:pointer; font-family:inherit; font-size:.9rem; font-weight:700; margin-top:.5rem; }
+
+/* SETTINGS MODAL */
+.settings-modal { max-width:600px; padding:0 !important; overflow:hidden; }
+
+.settings-modal-head {
+  padding:1.5rem 1.75rem;
+  border-bottom:1px solid var(--border2);
+  display:flex; align-items:center; gap:1rem;
+  background:linear-gradient(135deg,var(--primary-ultra),rgba(236,72,153,.06));
+}
+.settings-modal-head-icon {
+  width:44px; height:44px; border-radius:var(--r); flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:1rem;
+  box-shadow:0 4px 14px rgba(124,58,237,.35);
+}
+.settings-modal-head h3 { font-family:var(--font-head); font-size:1.15rem; font-weight:800; color:var(--text); margin-bottom:.1rem; }
+.settings-modal-head p { font-size:.78rem; color:var(--text-muted); }
+
+/* Accordion container */
+.settings-body {
+  display:flex; flex-direction:column;
+  max-height:540px; overflow-y:auto;
+}
+
+/* Each accordion section */
+.settings-accordion { border-bottom:1px solid var(--border2); }
+.settings-accordion:last-child { border-bottom:none; }
+
+/* Clickable trigger row */
+.settings-accordion-trigger {
+  display:flex; align-items:center; gap:.9rem;
+  padding:1rem 1.5rem; cursor:pointer;
+  background:#fff; user-select:none;
+  transition:background .2s var(--ease);
+}
+.settings-accordion-trigger:hover { background:var(--bg); }
+.settings-accordion-trigger.open { background:var(--bg); }
+
+.settings-accordion-icon {
+  width:34px; height:34px; border-radius:10px; flex-shrink:0;
+  background:var(--primary-ultra);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--primary); font-size:.82rem;
+  transition:all .25s var(--ease);
+}
+.settings-accordion-trigger.open .settings-accordion-icon {
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; box-shadow:0 3px 10px rgba(124,58,237,.3);
+}
+
+.settings-accordion-label { flex:1; }
+.settings-accordion-label strong {
+  display:block; font-family:var(--font-head); font-size:.88rem;
+  font-weight:700; color:var(--text); line-height:1.3;
+}
+.settings-accordion-label span { font-size:.73rem; color:var(--text-muted); }
+
+.settings-accordion-arrow {
+  width:26px; height:26px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text-light); font-size:.72rem;
+  transition:all .3s var(--ease);
+  flex-shrink:0;
+}
+.settings-accordion-trigger:hover .settings-accordion-arrow { color:var(--text-muted); }
+.settings-accordion-trigger.open .settings-accordion-arrow {
+  transform:rotate(180deg); background:var(--primary-ultra); color:var(--primary);
+}
+
+/* Collapsible body */
+.settings-accordion-body {
+  max-height:0; overflow:hidden;
+  transition:max-height .38s cubic-bezier(0.4,0,0.2,1);
+  background:#fafafe;
+}
+.settings-accordion-body.open { max-height:700px; }
+
+.settings-accordion-inner {
+  padding:1.25rem 1.5rem 1.4rem;
+  border-top:1px solid var(--border2);
+}
+
+/* Form rows */
+.settings-row { margin-bottom:1rem; }
+.settings-row:last-child { margin-bottom:0; }
+.settings-row label {
+  display:block; font-weight:600; font-size:.78rem;
+  color:var(--text); margin-bottom:.4rem; letter-spacing:.01em;
+}
+.settings-row input,
+.settings-row select,
+.settings-row textarea {
+  width:100%; padding:.66rem .95rem; border-radius:var(--r);
+  border:2px solid var(--border2); font-size:.845rem;
+  background:#fff; color:var(--text);
+  transition:all .22s var(--ease); line-height:1.5;
+}
+.settings-row input:focus,
+.settings-row select:focus,
+.settings-row textarea:focus {
+  border-color:var(--primary); outline:none;
+  box-shadow:0 0 0 4px rgba(124,58,237,.08);
+}
+.settings-row input::placeholder,
+.settings-row textarea::placeholder { color:var(--text-light); }
+.settings-row textarea { min-height:80px; resize:vertical; }
+.settings-2col { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+
+/* Color picker */
+.color-row { display:flex; align-items:center; gap:.85rem; }
+.color-row input[type=color] {
+  width:42px; height:42px; border:2px solid var(--border2);
+  border-radius:10px; padding:3px; cursor:pointer; transition:border-color .22s;
+}
+.color-row input[type=color]:hover { border-color:var(--primary); }
+.color-hex-tag {
+  padding:.3rem .75rem; background:var(--bg); border:1px solid var(--border2);
+  border-radius:8px; font-size:.78rem; font-weight:600; color:var(--text-muted); font-family:monospace;
+}
+
+/* Toggles */
+.toggle-group {
+  background:#fff; border:1px solid var(--border2);
+  border-radius:var(--r); overflow:hidden; margin-bottom:1rem;
+}
+.toggle-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.8rem 1rem; border-bottom:1px solid var(--border2); transition:background .2s;
+}
+.toggle-row:last-child { border-bottom:none; }
+.toggle-row:hover { background:var(--bg); }
+.toggle-row-info { display:flex; flex-direction:column; gap:.08rem; }
+.toggle-row label { font-weight:600; font-size:.84rem; margin:0; color:var(--text); }
+.toggle-row-sub { font-size:.72rem; color:var(--text-muted); }
+.toggle { position:relative; width:44px; height:24px; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider {
+  position:absolute; inset:0; background:#d1d5db; border-radius:99px; cursor:pointer; transition:background .25s;
+}
+.toggle-slider::before {
+  content:''; position:absolute; width:18px; height:18px; left:3px; top:3px;
+  border-radius:50%; background:#fff; transition:transform .25s; box-shadow:0 1px 3px rgba(0,0,0,.18);
+}
+.toggle input:checked + .toggle-slider { background:var(--primary); }
+.toggle input:checked + .toggle-slider::before { transform:translateX(20px); }
+
+/* Save bar */
+.settings-save-bar {
+  display:flex; justify-content:flex-end; align-items:center; gap:.75rem;
+  padding:.9rem 1.5rem; border-top:1px solid var(--border2); background:var(--bg);
+}
+
+/* REVIEW MODAL */
+.review-modal { max-width:480px; }
+.star-picker { display:flex; gap:.35rem; margin-bottom:1.25rem; }
+.star-picker i {
+  font-size:1.6rem; color:#d1d5db; cursor:pointer;
+  transition:color .15s, transform .15s;
+}
+.star-picker i:hover,
+.star-picker i.active { color:#fbbf24; transform:scale(1.15); }
+
+/* PRODUCT DETAIL MODAL */
+.product-modal { max-width:680px; }
+.prod-modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.75rem; align-items:start; }
+.prod-modal-img {
+  background:linear-gradient(135deg,var(--primary-ultra),rgba(167,139,250,.3));
+  border-radius:var(--r-lg); height:220px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:5rem; color:var(--primary);
+}
+.prod-modal-info h3 { font-family:var(--font-head); font-size:1.3rem; font-weight:800; margin-bottom:.5rem; }
+.prod-modal-price { font-family:var(--font-head); font-size:2rem; font-weight:800; color:var(--primary); margin-bottom:1rem; }
+.prod-modal-desc { font-size:.875rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem; }
+.prod-modal-qty { display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem; }
+.prod-modal-qty span { font-weight:600; font-size:.85rem; }
+.qty-control { display:flex; align-items:center; gap:.6rem; }
+.qty-control button { width:32px; height:32px; border-radius:8px; background:var(--primary-ultra); color:var(--primary); font-size:.9rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; }
+.qty-control button:hover { background:var(--primary); color:#fff; }
+.qty-control span { width:30px; text-align:center; font-weight:700; }
+.prod-modal-actions { display:flex; flex-direction:column; gap:.6rem; }
+
+/* TOAST */
+.toast-stack { position:fixed; bottom:1.5rem; right:1.5rem; z-index:2000; display:flex; flex-direction:column; gap:.6rem; }
+.toast {
+  display:flex; align-items:center; gap:.85rem;
+  background:#fff; border-radius:var(--r); padding:1rem 1.25rem;
+  box-shadow:0 8px 30px rgba(0,0,0,.15);
+  border-left:4px solid var(--primary);
+  min-width:280px; max-width:360px;
+  animation:toastIn .35s var(--ease) both;
+  pointer-events:auto;
+}
+.toast.toast-success { border-color:var(--green); }
+.toast.toast-error   { border-color:var(--red); }
+.toast.toast-warning { border-color:var(--orange); }
+.toast.out { animation:toastOut .3s var(--ease) both; }
+@keyframes toastIn   { from{opacity:0;transform:translateX(100%)} to{opacity:1;transform:translateX(0)} }
+@keyframes toastOut  { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(120%)} }
+.toast-icon { font-size:1.1rem; flex-shrink:0; }
+.toast-icon.success { color:var(--green); }
+.toast-icon.error   { color:var(--red); }
+.toast-icon.warning { color:var(--orange); }
+.toast-icon.info    { color:var(--primary); }
+.toast-body { flex:1; }
+.toast-title  { font-weight:700; font-size:.875rem; margin-bottom:.1rem; }
+.toast-msg    { font-size:.8rem; color:var(--text-muted); }
+.toast-close  { color:var(--text-light); cursor:pointer; font-size:.85rem; transition:color .2s; }
+.toast-close:hover { color:var(--text); }
+
+/* SUPABASE BADGE */
+.sb-status {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.3rem .8rem; border-radius:99px; font-size:.73rem; font-weight:600;
+  background:var(--primary-ultra); color:var(--primary);
+}
+.sb-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:sbPulse 2s infinite; }
+.sb-dot.disconnected { background:var(--red); animation:none; }
+@keyframes sbPulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* USER MENU DROPDOWN */
+.user-menu-wrap { position:relative; }
+.user-avatar {
+  width:38px; height:38px; border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--pink));
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:.9rem; cursor:pointer;
+  transition:transform .25s var(--ease);
+}
+.user-avatar:hover { transform:scale(1.08); }
+.user-dropdown {
+  position:absolute; top:calc(100% + .6rem); right:0;
+  background:#fff; border-radius:var(--r-lg); padding:.5rem;
+  min-width:210px; box-shadow:var(--shadow-lg);
+  border:1px solid var(--border2);
+  opacity:0; visibility:hidden; transform:translateY(-10px);
+  transition:all .25s var(--ease); z-index:500;
+}
+.user-menu-wrap:hover .user-dropdown,
+.user-dropdown.open { opacity:1; visibility:visible; transform:translateY(0); }
+.dropdown-header { padding:.85rem 1rem; border-bottom:1px solid var(--border2); margin-bottom:.3rem; }
+.dropdown-name { font-weight:700; font-size:.875rem; }
+.dropdown-email { font-size:.75rem; color:var(--text-muted); margin-top:.15rem; }
+.dropdown-item {
+  display:flex; align-items:center; gap:.65rem; padding:.65rem 1rem;
+  border-radius:var(--r); font-size:.85rem; font-weight:500;
+  color:var(--text); cursor:pointer; transition:all .2s var(--ease);
+}
+.dropdown-item i { width:16px; color:var(--primary); }
+.dropdown-item:hover { background:var(--primary-ultra); color:var(--primary); }
+.dropdown-item.danger i { color:var(--red); }
+.dropdown-item.danger:hover { background:#fef2f2; color:var(--red); }
+.dropdown-divider { height:1px; background:var(--border2); margin:.3rem 0; }
+
+/* BACK TO TOP */
+.back-top {
+  position:fixed; bottom:1.5rem; left:1.5rem; z-index:700;
+  width:42px; height:42px; border-radius:var(--r); 
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:1rem; cursor:pointer;
+  box-shadow:0 4px 16px rgba(124,58,237,.4);
+  opacity:0; visibility:hidden; transform:translateY(12px);
+  transition:all .3s var(--ease);
+}
+.back-top.show { opacity:1; visibility:visible; transform:translateY(0); }
+.back-top:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(124,58,237,.5); }
+
+/* SCROLL ANIMATIONS */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal.in { opacity:1; transform:translateY(0); }
+.reveal-left { opacity:0; transform:translateX(-30px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal-left.in { opacity:1; transform:translateX(0); }
+.reveal-right { opacity:0; transform:translateX(30px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal-right.in { opacity:1; transform:translateX(0); }
+
+/* KEYFRAMES */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-15px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeLeft { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+
+/* RESPONSIVE */
+@media (max-width:1024px) {
+  .about-grid { grid-template-columns:1fr; gap:3rem; }
+  .contact-wrap { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:768px) {
+  .nav-links, .nav-actions .btn-outline, .nav-actions .btn-primary { display:none; }
+  .mobile-menu-btn { display:flex; }
+  .hero-container { grid-template-columns:1fr; }
+  .hero-visual { display:none; }
+  .hero h1 { font-size:2.2rem; }
+  .hero-stats { gap:1.5rem; }
+  .form-row { grid-template-columns:1fr; }
+  .settings-2col { grid-template-columns:1fr; }
+  .prod-modal-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .cart-drawer { width:100%; right:-100%; }
+  .cart-drawer.open { right:0; }
+  .auth-form-row { grid-template-columns:1fr; }
+}
+@media (max-width:480px) {
+  .hero-actions { flex-direction:column; }
+  .hero-actions .btn { width:100%; justify-content:center; }
+  .footer-grid { grid-template-columns:1fr; }
+  .vouch-grid { grid-template-columns:1fr; }
+  .modal { padding:1.75rem 1.25rem; }
+  .section-pad { padding:3.5rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loadScreen">
+  <div class="load-logo"><i class="fas fa-gamepad"></i> Heo-Shop</div>
+  <div class="load-track"><div class="load-bar"></div></div>
+  <div class="load-text">Loading store...</div>
+</div>
+<script>
+  setTimeout(function() {
+    var ls = document.getElementById('loadScreen');
+    if (ls) { ls.style.transition = 'opacity 0.3s ease'; ls.style.opacity = '0'; ls.style.visibility = 'hidden'; }
+    setTimeout(function() { if(ls && ls.parentNode) ls.parentNode.removeChild(ls); }, 350);
+  }, 300);
+</script>
+
+<div id="particles"></div>
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fas fa-chevron-up"></i>
+</button>
+<div class="toast-stack" id="toastStack"></div>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav id="mainNav">
+  <div class="nav-container">
+    <a class="logo" href="#home">
+      <span class="logo-icon"><i class="fas fa-gamepad"></i></span>
+      <span id="navStoreName">Heo-Shop</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="#home">Home</a>
+      <a class="nav-link" href="#offers">Offers</a>
+      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link" href="#vouches">Reviews</a>
+      <a class="nav-link" href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div class="sb-status" id="sbStatus" title="Supabase Connection">
+        <span class="sb-dot disconnected" id="sbDot"></span>
+        <span id="sbText">Connecting</span>
+      </div>
+      <div class="cart-btn" id="cartBtn" onclick="openCart()" title="Shopping Cart">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+
+      <!-- === LOGGED OUT: Login + Signup buttons === -->
+      <div id="authButtons" style="display:flex;gap:.6rem;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="openLoginModal()">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openSignupModal()">
+          <i class="fas fa-user-plus"></i> Sign Up
+        </button>
+      </div>
+
+      <!-- === LOGGED IN: User menu + Logout === -->
+      <div id="userMenuWrap" class="hidden" style="display:flex;align-items:center;gap:.6rem;">
+        <div class="user-menu-wrap">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-name" id="ddName">User</div>
+              <div class="dropdown-email" id="ddEmail">user@example.com</div>
+            </div>
+            <div class="dropdown-item" onclick="openSettings()"><i class="fas fa-cog"></i> Settings</div>
+            <div class="dropdown-item" onclick="openWishlist()"><i class="fas fa-heart"></i> Wishlist</div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+          </div>
+        </div>
+        <!-- Visible Logout button for quick access -->
+        <button class="btn btn-danger btn-sm" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+
+      <button class="icon-btn hidden" id="settingsBtn" onclick="openSettings()" title="Settings">
+        <i class="fas fa-cog"></i>
+      </button>
+      <button class="icon-btn mobile-menu-btn" onclick="openMobileNav()" title="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-head">
+    <span class="logo"><i class="fas fa-gamepad"></i> Heo-Shop</span>
+    <button class="mobile-nav-close" onclick="closeMobileNav()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="mobile-nav-links">
+    <a href="#home" onclick="closeMobileNav()"><i class="fas fa-home"></i> Home</a>
+    <a href="#offers" onclick="closeMobileNav()"><i class="fas fa-tag"></i> Offers</a>
+    <a href="#about" onclick="closeMobileNav()"><i class="fas fa-info-circle"></i> About</a>
+    <a href="#vouches" onclick="closeMobileNav()"><i class="fas fa-star"></i> Reviews</a>
+    <a href="#contact" onclick="closeMobileNav()"><i class="fas fa-envelope"></i> Contact</a>
+  </div>
+  <div class="mob-nav-foot" id="mobNavFoot">
+    <div class="mob-auth-logged-out" id="mobAuthLoggedOut">
+      <button class="btn btn-outline btn-sm" onclick="openLoginModal(); closeMobileNav()"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <button class="btn btn-primary btn-sm" onclick="openSignupModal(); closeMobileNav()"><i class="fas fa-user-plus"></i> Sign Up</button>
+    </div>
+    <div id="mobAuthLoggedIn" class="hidden">
+      <button class="btn btn-danger btn-full" onclick="logout(); closeMobileNav()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap" style="margin-top:64px">
+  <div class="ticker-inner" id="tickerInner">
+    <span class="ticker-item"><i class="fas fa-bolt"></i> Free shipping on orders over $99</span>
+    <span class="ticker-item"><i class="fas fa-shield-alt"></i> Secure Payment Guaranteed</span>
+    <span class="ticker-item"><i class="fas fa-headset"></i> 24/7 Customer Support</span>
+    <span class="ticker-item"><i class="fas fa-undo"></i> 30-Day Returns Policy</span>
+    <span class="ticker-item"><i class="fas fa-tag"></i> Use code GAMING15 for 15% off</span>
+    <span class="ticker-item"><i class="fas fa-bolt"></i> Free shipping on orders over $99</span>
+    <span class="ticker-item"><i class="fas fa-shield-alt"></i> Secure Payment Guaranteed</span>
+    <span class="ticker-item"><i class="fas fa-headset"></i> 24/7 Customer Support</span>
+    <span class="ticker-item"><i class="fas fa-undo"></i> 30-Day Returns Policy</span>
+    <span class="ticker-item"><i class="fas fa-tag"></i> Use code GAMING15 for 15% off</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-bg-shape"></div>
+  <div class="hero-container">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-fire"></i> <span id="heroBadgeText">New Arrivals This Week</span></div>
+      <h1 id="heroTitle">Level Up Your Gaming Experience</h1>
+      <p class="hero-sub" id="heroSub">Premium gaming gear, exclusive deals, and instant delivery. Your one-stop gaming shop for all platforms.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="document.getElementById('offers').scrollIntoView({behavior:'smooth'})">
+          <i class="fas fa-bolt"></i> Shop Now
+        </button>
+        <button class="btn btn-outline btn-lg" onclick="openSignupModal()">
+          <i class="fas fa-user-plus"></i> Join Free
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="statCustomers">12,000+</div>
+          <div class="hero-stat-label">Customers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="statProducts">500+</div>
+          <div class="hero-stat-label">Products</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="statRating">4.9/5</div>
+          <div class="hero-stat-label">Rating</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-wrap">
+        <div class="hero-main-card">
+          <i class="fas fa-trophy hero-trophy-icon"></i>
+          <div style="text-align:center">
+            <div style="font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--primary)">Premium Gaming</div>
+            <div style="font-size:.85rem;color:var(--text-muted)">Gear &amp; Accessories</div>
+          </div>
+        </div>
+        <div class="hero-floating-badge">
+          <span class="fb-dot"></span> Live Orders: <strong id="liveOrders">247</strong>
+        </div>
+        <div class="hero-floating-badge">
+          <span class="fb-dot pink"></span> <strong>4.9</strong> <i class="fas fa-star" style="color:#fbbf24;font-size:.8rem"></i> Rated
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="features-strip">
+  <div class="features-grid">
+    <div class="feature-item reveal">
+      <div class="feature-icon-wrap"><i class="fas fa-shipping-fast"></i></div>
+      <div><div class="feature-name">Instant Delivery</div><div class="feature-sub">Digital keys in seconds</div></div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon-wrap"><i class="fas fa-shield-alt"></i></div>
+      <div><div class="feature-name">Secure Payments</div><div class="feature-sub">256-bit encryption</div></div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon-wrap"><i class="fas fa-headset"></i></div>
+      <div><div class="feature-name">24/7 Support</div><div class="feature-sub">Always here to help</div></div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon-wrap"><i class="fas fa-undo"></i></div>
+      <div><div class="feature-name">Easy Returns</div><div class="feature-sub">30-day guarantee</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="section-pad products-bg" id="offers">
+  <div class="section-center">
+    <div class="section-header reveal">
+      <div class="section-tag"><i class="fas fa-fire"></i> Hot Deals</div>
+      <h2 class="section-title">Featured Products</h2>
+      <p class="section-sub">Handpicked gear for the serious gamer — quality guaranteed</p>
+    </div>
+    <div class="shop-controls reveal">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-cat="all" onclick="setFilter('all',this)">All</button>
+        <button class="filter-tab" data-cat="Audio" onclick="setFilter('Audio',this)">Audio</button>
+        <button class="filter-tab" data-cat="Input" onclick="setFilter('Input',this)">Input</button>
+        <button class="filter-tab" data-cat="Display" onclick="setFilter('Display',this)">Display</button>
+        <button class="filter-tab" data-cat="Accessories" onclick="setFilter('Accessories',this)">Accessories</button>
+      </div>
+      <select class="sort-select" id="sortSelect" onchange="filterProducts()">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name-asc">Name: A-Z</option>
+        <option value="rating-desc">Rating: Best</option>
+      </select>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section-pad about-bg" id="about">
+  <div class="section-center">
+    <div class="about-grid">
+      <div class="about-visual reveal-left">
+        <div class="about-stat-card">
+          <div class="about-stat-num">12K+</div>
+          <div class="about-stat-label">Happy Customers</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-num">500+</div>
+          <div class="about-stat-label">Products Listed</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-num">4.9</div>
+          <div class="about-stat-label">Average Rating</div>
+        </div>
+        <div class="about-stat-card">
+          <div class="about-stat-num">2020</div>
+          <div class="about-stat-label">Founded</div>
+        </div>
+      </div>
+      <div class="about-content reveal-right">
+        <div class="section-tag"><i class="fas fa-info-circle"></i> Our Story</div>
+        <h2 id="aboutTitle">Your Premier Gaming Destination</h2>
+        <p id="aboutText">Welcome to Heo-Shop, your premier destination for gaming excellence. Since 2020, we've been delivering top-tier gaming gear to thousands of satisfied gamers worldwide. Our commitment to quality, competitive pricing, and instant delivery makes us the #1 choice for gaming enthusiasts.</p>
+        <div class="about-perks">
+          <div class="perk"><i class="fas fa-check-circle"></i> Authentic products from verified suppliers</div>
+          <div class="perk"><i class="fas fa-check-circle"></i> Competitive pricing with regular sales</div>
+          <div class="perk"><i class="fas fa-check-circle"></i> Instant digital delivery for all orders</div>
+          <div class="perk"><i class="fas fa-check-circle"></i> Dedicated support team 24 hours a day</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          <i class="fas fa-envelope"></i> Get In Touch
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VOUCHES -->
+<section class="section-pad vouches-bg" id="vouches">
+  <div class="section-center">
+    <div class="section-header reveal">
+      <div class="section-tag"><i class="fas fa-star"></i> Testimonials</div>
+      <h2 class="section-title">Customer Reviews</h2>
+      <p class="section-sub">Don't just take our word for it — hear from our community</p>
+    </div>
+    <div class="vouch-grid" id="vouchGrid"></div>
+    <div style="text-align:center;margin-top:2.5rem" class="reveal">
+      <button class="btn btn-outline" onclick="openModal('reviewModal')">
+        <i class="fas fa-plus"></i> Leave a Review
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section-pad contact-bg" id="contact">
+  <div class="section-center">
+    <div class="section-header reveal">
+      <div class="section-tag"><i class="fas fa-envelope"></i> Contact</div>
+      <h2 class="section-title">Get In Touch</h2>
+      <p class="section-sub">Questions, feedback, or just want to say hi? We'd love to hear from you.</p>
+    </div>
+    <div class="contact-wrap">
+      <div class="contact-info reveal-left">
+        <h3>We're here to help</h3>
+        <p>Our dedicated support team is available 24/7 to assist with orders, product questions, and anything else you need.</p>
+        <div class="contact-methods">
+          <div class="contact-method">
+            <div class="cm-icon"><i class="fas fa-envelope"></i></div>
+            <div><div class="cm-label">Email</div><div class="cm-value" id="contactEmail">support@heo-shop.com</div></div>
+          </div>
+          <div class="contact-method">
+            <div class="cm-icon"><i class="fab fa-discord"></i></div>
+            <div><div class="cm-label">Discord</div><div class="cm-value" id="contactDiscord">discord.gg/heoshop</div></div>
+          </div>
+          <div class="contact-method">
+            <div class="cm-icon"><i class="fab fa-twitter"></i></div>
+            <div><div class="cm-label">Twitter</div><div class="cm-value" id="contactTwitter">@heoshop</div></div>
+          </div>
+          <div class="contact-method">
+            <div class="cm-icon"><i class="fas fa-clock"></i></div>
+            <div><div class="cm-label">Response Time</div><div class="cm-value">Under 2 hours</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form-card reveal-right">
+        <form id="contactForm" onsubmit="submitContact(event)">
+          <div class="form-row">
+            <div class="field">
+              <label>First Name</label>
+              <input type="text" id="cfName" placeholder="John" required>
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <input type="text" id="cfLast" placeholder="Doe" required>
+            </div>
+          </div>
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="cfEmail" placeholder="john@example.com" required>
+          </div>
+          <div class="field">
+            <label>Subject</label>
+            <select id="cfSubject">
+              <option value="order">Order Issue</option>
+              <option value="product">Product Question</option>
+              <option value="refund">Refund Request</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Message</label>
+            <textarea id="cfMessage" placeholder="Tell us how we can help..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo"><i class="fas fa-gamepad"></i> <span id="footerStoreName">Heo-Shop</span></div>
+      <p id="footerTagline">Your trusted gaming partner since 2020. Quality gear, unbeatable prices.</p>
+      <div class="footer-social">
+        <a href="#" id="linkDiscord" aria-label="Discord"><i class="fab fa-discord"></i></a>
+        <a href="#" id="linkTwitter" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" id="linkInstagram" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" id="linkYoutube" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="#" id="linkTiktok" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#home">Home</a>
+      <a href="#offers">Offers</a>
+      <a href="#about">About</a>
+      <a href="#vouches">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="#">PC Gaming</a>
+      <a href="#">Console</a>
+      <a href="#">Audio</a>
+      <a href="#">Accessories</a>
+      <a href="#">Gift Cards</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Shipping Policy</a>
+      <a href="#">Returns</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; <span id="footerYear">2024</span> <span id="footerCopyName">Heo-Shop</span>. All rights reserved.</p>
+    <div class="footer-badges">
+      <span class="footer-badge">SSL Secured</span>
+      <span class="footer-badge">PCI Compliant</span>
+    </div>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-head">
+    <h3><i class="fas fa-shopping-cart" style="color:var(--primary)"></i> Shopping Cart</h3>
+    <button class="icon-btn" onclick="closeCart()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="cart-items-wrap" id="cartItemsWrap">
+    <div class="cart-empty" id="cartEmpty">
+      <i class="fas fa-shopping-cart"></i>
+      <p style="font-weight:600;margin-bottom:.3rem">Your cart is empty</p>
+      <p style="font-size:.82rem;color:var(--text-muted)">Add some products to get started</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-promo">
+      <input type="text" id="promoInput" placeholder="Promo code...">
+      <button onclick="applyPromo()">Apply</button>
+    </div>
+    <div class="cart-summary">
+      <span>Subtotal</span><span id="cartSubtotal">$0.00</span>
+    </div>
+    <div class="cart-summary">
+      <span>Discount</span><span id="cartDiscount" style="color:var(--green)">-$0.00</span>
+    </div>
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cartTotalVal">$0.00</span>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="checkout()">
+      <i class="fas fa-lock"></i> Secure Checkout
+    </button>
+    <button class="btn btn-ghost btn-full" style="margin-top:.5rem" onclick="closeCart()">
+      Continue Shopping
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     LOGIN MODAL (separate)
+     ============================================================ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-head">
+      <i class="fas fa-sign-in-alt modal-icon"></i>
+      <h3>Welcome Back</h3>
+      <p>Sign in to your Heo-Shop account</p>
+    </div>
+
+    <div class="auth-field">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="auth-field">
+      <label>
+        Password
+        <span class="forgot-link" onclick="forgotPassword()">Forgot password?</span>
+      </label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-primary btn-full auth-submit" onclick="loginUser()" style="margin-top:.25rem">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </button>
+
+    <div class="modal-divider"><span>or continue with</span></div>
+    <div class="social-auth">
+      <button class="social-auth-btn" onclick="socialAuth('discord')"><i class="fab fa-discord"></i> Discord</button>
+      <button class="social-auth-btn" onclick="socialAuth('google')"><i class="fab fa-google"></i> Google</button>
+    </div>
+
+    <div class="form-footer-text">
+      Don't have an account? <span onclick="switchToSignup()">Create one free →</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SIGNUP MODAL (separate)
+     ============================================================ -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signupModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-head">
+      <i class="fas fa-gamepad modal-icon"></i>
+      <h3>Create Account</h3>
+      <p>Join thousands of gamers on Heo-Shop</p>
+    </div>
+
+    <div class="auth-form-row">
+      <div class="auth-field">
+        <label>First Name</label>
+        <input type="text" id="regFirst" placeholder="John" autocomplete="given-name">
+      </div>
+      <div class="auth-field">
+        <label>Last Name</label>
+        <input type="text" id="regLast" placeholder="Doe" autocomplete="family-name">
+      </div>
+    </div>
+    <div class="auth-field">
+      <label>Email Address</label>
+      <input type="email" id="regEmail" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="auth-field">
+      <label>Password <span style="color:var(--text-light);font-weight:400;font-size:.75rem">(min. 6 characters)</span></label>
+      <input type="password" id="regPass" placeholder="••••••••" autocomplete="new-password">
+    </div>
+
+    <button class="btn btn-primary btn-full auth-submit" onclick="registerUser()" style="margin-top:.25rem">
+      <i class="fas fa-user-plus"></i> Create Account
+    </button>
+
+    <div class="modal-divider"><span>or sign up with</span></div>
+    <div class="social-auth">
+      <button class="social-auth-btn" onclick="socialAuth('discord')"><i class="fab fa-discord"></i> Discord</button>
+      <button class="social-auth-btn" onclick="socialAuth('google')"><i class="fab fa-google"></i> Google</button>
+    </div>
+
+    <div class="form-footer-text">
+      Already have an account? <span onclick="switchToLogin()">Sign in →</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SETTINGS MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal settings-modal" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('settingsModal')" style="top:1rem;right:1rem;z-index:10"><i class="fas fa-times"></i></button>
+
+    <div class="settings-modal-head">
+      <div class="settings-modal-head-icon"><i class="fas fa-cog"></i></div>
+      <div>
+        <h3>Store Settings</h3>
+        <p>Customize your store's information and appearance</p>
+      </div>
+    </div>
+
+    <div class="settings-body">
+
+      <!-- GENERAL -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger open" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-store"></i></div>
+          <div class="settings-accordion-label">
+            <strong>General</strong>
+            <span>Store name, tagline &amp; stats</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body open">
+          <div class="settings-accordion-inner">
+            <div class="settings-row"><label>Store Name</label><input type="text" id="sStoreName" placeholder="Heo-Shop"></div>
+            <div class="settings-row"><label>Store Tagline</label><input type="text" id="sTagline" placeholder="Your gaming destination..."></div>
+            <div class="settings-row"><label>About Text</label><textarea id="sAboutText" rows="3" placeholder="Describe your store..."></textarea></div>
+            <div class="settings-2col">
+              <div class="settings-row"><label>Customers Count</label><input type="text" id="sStatCust" placeholder="12,000+"></div>
+              <div class="settings-row"><label>Products Count</label><input type="text" id="sStatProd" placeholder="500+"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-address-book"></i></div>
+          <div class="settings-accordion-label">
+            <strong>Contact</strong>
+            <span>Email, Discord &amp; announcements</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body">
+          <div class="settings-accordion-inner">
+            <div class="settings-row"><label>Support Email</label><input type="email" id="sEmail" placeholder="support@heo-shop.com"></div>
+            <div class="settings-row"><label>Discord Server</label><input type="text" id="sDiscord" placeholder="discord.gg/heoshop"></div>
+            <div class="settings-row"><label>Twitter Handle</label><input type="text" id="sTwitter" placeholder="@heoshop"></div>
+            <div class="settings-row"><label>Announcement Bar Text</label><input type="text" id="sTicker" placeholder="Free shipping on orders over $99"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIAL -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-share-alt"></i></div>
+          <div class="settings-accordion-label">
+            <strong>Social Links</strong>
+            <span>Footer social media URLs</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body">
+          <div class="settings-accordion-inner">
+            <div class="settings-row"><label><i class="fab fa-discord" style="color:#5865f2;margin-right:.35rem"></i>Discord URL</label><input type="url" id="sLinkDiscord" placeholder="https://discord.gg/..."></div>
+            <div class="settings-row"><label><i class="fab fa-twitter" style="color:#1da1f2;margin-right:.35rem"></i>Twitter URL</label><input type="url" id="sLinkTwitter" placeholder="https://twitter.com/..."></div>
+            <div class="settings-row"><label><i class="fab fa-instagram" style="color:#e1306c;margin-right:.35rem"></i>Instagram URL</label><input type="url" id="sLinkInstagram" placeholder="https://instagram.com/..."></div>
+            <div class="settings-row"><label><i class="fab fa-youtube" style="color:#ff0000;margin-right:.35rem"></i>YouTube URL</label><input type="url" id="sLinkYoutube" placeholder="https://youtube.com/..."></div>
+            <div class="settings-row"><label><i class="fab fa-tiktok" style="margin-right:.35rem"></i>TikTok URL</label><input type="url" id="sLinkTiktok" placeholder="https://tiktok.com/..."></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-home"></i></div>
+          <div class="settings-accordion-label">
+            <strong>Hero Section</strong>
+            <span>Landing banner content</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body">
+          <div class="settings-accordion-inner">
+            <div class="settings-row"><label>Hero Title</label><input type="text" id="sHeroTitle" placeholder="Level Up Your Gaming Experience"></div>
+            <div class="settings-row"><label>Hero Subtitle</label><textarea id="sHeroSub" rows="2" placeholder="Premium gaming gear..."></textarea></div>
+            <div class="settings-row"><label>Badge Text</label><input type="text" id="sHeroBadge" placeholder="New Arrivals This Week"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPABASE -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-database"></i></div>
+          <div class="settings-accordion-label">
+            <strong>Database</strong>
+            <span>Supabase connection credentials</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body">
+          <div class="settings-accordion-inner">
+            <div class="settings-row"><label>Supabase URL</label><input type="url" id="sSbUrl" placeholder="https://xxxx.supabase.co"></div>
+            <div class="settings-row"><label>Anon / Public Key</label><input type="text" id="sSbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."></div>
+            <div style="padding:.75rem 1rem;background:var(--primary-ultra);border-radius:var(--r);font-size:.8rem;color:var(--primary);margin-bottom:.85rem;border:1px solid rgba(124,58,237,.2)">
+              <strong><i class="fas fa-info-circle"></i> Required Tables:</strong> Run the SQL below in your Supabase SQL Editor.
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="copySQL()" style="margin-bottom:.75rem">
+              <i class="fas fa-copy"></i> Copy SQL Schema
+            </button>
+            <pre id="sqlPreview" style="background:#1e1e2e;color:#cdd6f4;padding:.9rem;border-radius:var(--r);font-size:.7rem;overflow-x:auto;max-height:160px;line-height:1.5">-- Heo-Shop Supabase Schema
+
+create table products (
+  id uuid default gen_random_uuid() primary key,
+  name text not null, description text,
+  price numeric not null, old_price numeric,
+  category text, badge text, badge_type text default 'sale',
+  icon text default 'fa-gamepad', rating numeric default 4.5,
+  review_count integer default 0, in_stock boolean default true,
+  created_at timestamptz default now()
+);
+create table profiles (
+  id uuid references auth.users primary key,
+  first_name text, last_name text, email text,
+  created_at timestamptz default now()
+);
+create table orders (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references profiles(id),
+  items jsonb not null, total numeric not null,
+  status text default 'pending', promo_code text,
+  discount numeric default 0, created_at timestamptz default now()
+);
+create table reviews (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references profiles(id),
+  product_id uuid references products(id),
+  author_name text not null, author_handle text,
+  rating integer default 5, content text not null,
+  created_at timestamptz default now()
+);
+create table messages (
+  id uuid default gen_random_uuid() primary key,
+  name text not null, email text not null,
+  subject text, message text not null,
+  read boolean default false, created_at timestamptz default now()
+);
+create table settings (
+  id integer primary key default 1,
+  store_name text default 'Heo-Shop', tagline text, about_text text,
+  hero_title text, hero_sub text, hero_badge text,
+  contact_email text, contact_discord text, contact_twitter text,
+  link_discord text, link_twitter text, link_instagram text,
+  link_youtube text, link_tiktok text, ticker_text text,
+  stat_customers text, stat_products text,
+  updated_at timestamptz default now()
+);
+alter table products enable row level security;
+alter table profiles enable row level security;
+alter table orders   enable row level security;
+alter table reviews  enable row level security;
+alter table messages enable row level security;
+alter table settings enable row level security;
+create policy "Public read products" on products for select using (true);
+create policy "Public read reviews"  on reviews  for select using (true);
+create policy "Public read settings" on settings for select using (true);
+create policy "Own profile" on profiles for all using (auth.uid() = id);
+create policy "Own orders"  on orders   for all using (auth.uid() = user_id);
+create policy "Insert messages" on messages for insert with check (true);</pre>
+            <div class="settings-row" style="margin-top:.85rem">
+              <label>Connection Status</label>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-top:.3rem">
+                <div class="sb-status" id="sbStatusSettings"><span class="sb-dot disconnected" id="sbDotSettings"></span><span id="sbTextSettings">Not Connected</span></div>
+                <button class="btn btn-outline btn-sm" onclick="initSupabase()"><i class="fas fa-plug"></i> Connect</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPEARANCE -->
+      <div class="settings-accordion">
+        <div class="settings-accordion-trigger" onclick="toggleAccordion(this)">
+          <div class="settings-accordion-icon"><i class="fas fa-paint-brush"></i></div>
+          <div class="settings-accordion-label">
+            <strong>Appearance</strong>
+            <span>Colors and visual options</span>
+          </div>
+          <div class="settings-accordion-arrow"><i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="settings-accordion-body">
+          <div class="settings-accordion-inner">
+            <div class="settings-row">
+              <label>Primary Accent Color</label>
+              <div class="color-row">
+                <input type="color" id="sAccentColor" value="#7c3aed" oninput="previewAccent(this.value)">
+                <span class="color-hex-tag" id="accentHex">#7c3aed</span>
+                <span style="font-size:.76rem;color:var(--text-muted)">Brand color used sitewide</span>
+              </div>
+            </div>
+            <div class="toggle-group">
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <label>Show Ticker Bar</label>
+                  <span class="toggle-row-sub">Announcement strip at the top</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="sShowTicker" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <label>Particle Effects</label>
+                  <span class="toggle-row-sub">Floating background particles</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="sShowParticles" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <label>Animate Product Cards</label>
+                  <span class="toggle-row-sub">Entrance animations on scroll</span>
+                </div>
+                <label class="toggle"><input type="checkbox" id="sAnimCards" checked><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- settings-body -->
+
+    <div class="settings-save-bar">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('settingsModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">
+        <i class="fas fa-save"></i> Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     REVIEW MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal review-modal">
+    <button class="modal-close" onclick="closeModal('reviewModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-head">
+      <i class="fas fa-star modal-icon" style="color:#fbbf24"></i>
+      <h3>Leave a Review</h3>
+      <p>Share your experience with the community</p>
+    </div>
+
+    <div class="auth-form-row">
+      <div class="auth-field">
+        <label>First Name *</label>
+        <input type="text" id="rvFirst" placeholder="John">
+      </div>
+      <div class="auth-field">
+        <label>Last Name</label>
+        <input type="text" id="rvLast" placeholder="Doe">
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label>Handle / Username</label>
+      <input type="text" id="rvHandle" placeholder="@yourusername">
+    </div>
+
+    <div class="auth-field">
+      <label>Your Rating *</label>
+      <div class="star-picker" id="starPicker">
+        <i class="fas fa-star" data-val="1"></i>
+        <i class="fas fa-star" data-val="2"></i>
+        <i class="fas fa-star" data-val="3"></i>
+        <i class="fas fa-star" data-val="4"></i>
+        <i class="fas fa-star" data-val="5"></i>
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label>Your Review *</label>
+      <textarea id="rvText" placeholder="Tell us about your experience..." style="min-height:100px;width:100%;padding:.78rem 1rem;border-radius:var(--r);border:2px solid var(--border2);font-size:.875rem;background:var(--bg);color:var(--text);resize:vertical;transition:all .25s var(--ease);font-family:inherit" onfocus="this.style.borderColor='var(--primary)';this.style.background='#fff'" onblur="this.style.borderColor='var(--border2)'"></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="submitReview()" style="margin-top:.25rem">
+      <i class="fas fa-paper-plane"></i> Submit Review
+    </button>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal product-modal" style="max-width:640px">
+    <button class="modal-close" onclick="closeModal('productModal')"><i class="fas fa-times"></i></button>
+    <div class="prod-modal-grid">
+      <div class="prod-modal-img" id="pmImg"><i class="fas fa-gamepad"></i></div>
+      <div class="prod-modal-info">
+        <div class="product-cat" id="pmCat">Category</div>
+        <h3 id="pmName">Product Name</h3>
+        <div class="prod-modal-price" id="pmPrice">$0.00</div>
+        <p class="prod-modal-desc" id="pmDesc">Description here...</p>
+        <div class="product-rating" style="margin-bottom:1rem">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          <span id="pmRating">4.9</span> <span>(<span id="pmReviews">0</span>)</span>
+        </div>
+        <div class="prod-modal-qty">
+          <span>Qty:</span>
+          <div class="qty-control">
+            <button onclick="pmQtyChange(-1)"><i class="fas fa-minus"></i></button>
+            <span id="pmQty">1</span>
+            <button onclick="pmQtyChange(1)"><i class="fas fa-plus"></i></button>
+          </div>
+        </div>
+        <div class="prod-modal-actions">
+          <button class="btn btn-primary btn-full" id="pmAddBtn" onclick="pmAddToCart()">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+          <button class="btn btn-outline btn-full" onclick="pmWishlist()">
+            <i class="fas fa-heart"></i> Add to Wishlist
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ================================================================
+   GLOBALS
+   ================================================================ */
+let sbClient = null;
+let cart     = JSON.parse(localStorage.getItem('heo_cart')    || '[]');
+let wishlist = JSON.parse(localStorage.getItem('heo_wishlist')|| '[]');
+let settings = JSON.parse(localStorage.getItem('heo_settings')|| '{}');
+let products = [];
+let reviews  = [];
+const defaultReviews = [
+  { initials:'JD', name:'John Doe',  handle:'@johndoe', rating:5, text:'Amazing service! Got my gaming headset instantly. The quality is top-notch and the support team was super helpful. Highly recommend!', date:'2 days ago' },
+  { initials:'SK', name:'Sarah Kim',  handle:'@sarahk',  rating:5, text:"Best gaming shop ever! The prices are unbeatable and delivery is lightning fast. Already made 5 purchases and never disappointed!", date:'1 week ago' },
+  { initials:'MR', name:'Mike Ross',  handle:'@mikeross', rating:5, text:'Legit seller with authentic products. Customer service is outstanding. Got my order in minutes. Will definitely shop here again!', date:'2 weeks ago' }
+];
+reviews = defaultReviews;
+let currentUser      = null;
+let activeFilter     = 'all';
+let pmCurrentProduct = null;
+let pmQty            = 1;
+let promoApplied     = null;
+const PROMOS = { 'GAMING15': 0.15, 'SAVE10': 0.10, 'VIP20': 0.20 };
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+function bootApp() {
+  initParticles();
+  initScrollSpy();
+  initReveal();
+  initStarPicker();
+  applySettings(settings);
+  renderProducts();
+  renderVouches();
+  updateCartUI();
+  updateYear();
+  setTimeout(initSupabase, 50);
+  setTimeout(dismissLoader, 300);
+}
+
+function dismissLoader() {
+  const ls = document.getElementById('loadScreen');
+  if (!ls) return;
+  ls.style.opacity = '0'; ls.style.visibility = 'hidden';
+  setTimeout(() => { if(ls && ls.parentNode) ls.parentNode.removeChild(ls); }, 500);
+}
+
+function updateYear() {
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+}
+
+/* ================================================================
+   PARTICLES
+   ================================================================ */
+function initParticles() {
+  const el = document.getElementById('particles');
+  if (settings.showParticles === false) return;
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 20 + 6;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*14+10}s;animation-delay:${Math.random()*-20}s;`;
+    el.appendChild(p);
+  }
+}
+
+/* ================================================================
+   SCROLL
+   ================================================================ */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 40);
+  document.getElementById('backTop').classList.toggle('show', window.scrollY > 400);
+  checkReveal();
+  updateScrollSpy();
+});
+
+function initScrollSpy() { updateScrollSpy(); }
+function updateScrollSpy() {
+  const sections = ['home','offers','about','vouches','contact'];
+  const fromTop  = window.scrollY + 100;
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.offsetTop, bottom = top + el.offsetHeight;
+    document.querySelectorAll(`.nav-link[href="#${id}"]`).forEach(l => {
+      l.classList.toggle('active', fromTop >= top && fromTop < bottom);
+    });
+  });
+}
+
+function initReveal() { checkReveal(); }
+function checkReveal() {
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight - 80) el.classList.add('in');
+  });
+}
+
+/* ================================================================
+   SUPABASE
+   ================================================================ */
+function initSupabase() {
+  const url = 'https://hzvbjzmugyqxfjawukng.supabase.co';
+  const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6dmJqem11Z3lxeGZqYXd1a25nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxMjcwMDksImV4cCI6MjA4NzcwMzAwOX0.2vsbvmqFQ-eZcJ8uOeVLTyeyeRYgdSwYQc0nBQQbVCo';
+  if (!window.supabase || !window.supabase.createClient) { setTimeout(initSupabase, 300); return; }
+  try {
+    sbClient = window.supabase.createClient(url, key);
+    sbClient.auth.getSession().then(({ data }) => {
+      setSBStatus(true);
+      if (data.session) setUser(data.session.user);
+      loadProductsFromDB(); loadReviewsFromDB(); loadSettingsFromDB();
+    }).catch(() => setSBStatus(false));
+    sbClient.auth.onAuthStateChange((_e, session) => {
+      if (session) setUser(session.user);
+      else clearUser();
+    });
+  } catch(e) { setSBStatus(false); }
+}
+
+function setSBStatus(connected) {
+  [['sbDot','sbText'],['sbDotSettings','sbTextSettings']].forEach(([dotId, txtId]) => {
+    const dot = document.getElementById(dotId), txt = document.getElementById(txtId);
+    if (!dot || !txt) return;
+    dot.classList.toggle('disconnected', !connected);
+    txt.textContent = connected ? 'Connected' : 'Not Connected';
+  });
+}
+
+async function loadProductsFromDB() {
+  if (!sbClient) return;
+  const { data, error } = await sbClient.from('products').select('*').order('created_at', { ascending: false });
+  if (!error && data && data.length) {
+    products = data.map(p => ({
+      id: p.id, name: p.name, desc: p.description,
+      price: p.price, oldPrice: p.old_price,
+      cat: p.category, badge: p.badge, badgeType: p.badge_type,
+      icon: p.icon, rating: p.rating, reviews: p.review_count, inStock: p.in_stock
+    }));
+    renderProducts();
+  }
+}
+
+async function loadReviewsFromDB() {
+  if (!sbClient) return;
+  const { data, error } = await sbClient.from('reviews').select('*').order('created_at', { ascending: false }).limit(6);
+  if (!error && data && data.length) {
+    reviews = data.map(r => ({
+      initials: r.author_name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),
+      name: r.author_name, handle: r.author_handle,
+      rating: r.rating, text: r.content, date: r.created_at
+    }));
+    renderVouches();
+  }
+}
+
+async function loadSettingsFromDB() {
+  if (!sbClient) return;
+  const { data, error } = await sbClient.from('settings').select('*').eq('id', 1).single();
+  if (!error && data) {
+    const s = {
+      storeName: data.store_name, tagline: data.tagline, aboutText: data.about_text,
+      heroTitle: data.hero_title, heroSub: data.hero_sub, heroBadge: data.hero_badge,
+      contactEmail: data.contact_email, contactDiscord: data.contact_discord, contactTwitter: data.contact_twitter,
+      linkDiscord: data.link_discord, linkTwitter: data.link_twitter,
+      linkInstagram: data.link_instagram, linkYoutube: data.link_youtube, linkTiktok: data.link_tiktok,
+      tickerText: data.ticker_text, statCustomers: data.stat_customers, statProducts: data.stat_products
+    };
+    Object.assign(settings, s);
+    localStorage.setItem('heo_settings', JSON.stringify(settings));
+    applySettings(settings);
+  }
+}
+
+/* ================================================================
+   PRODUCTS
+   ================================================================ */
+const defaultProducts = [
+  { id:'p1', name:'Gaming Headset Pro', desc:'7.1 Surround Sound with noise cancellation', price:79.99, oldPrice:114.99, cat:'Audio', badge:'-30%', badgeType:'pct', icon:'fa-headset', rating:4.8, reviews:248, inStock:true },
+  { id:'p2', name:'Mechanical Keyboard RGB', desc:'Cherry MX switches with full RGB backlight', price:129.99, oldPrice:null, cat:'Input', badge:'NEW', badgeType:'new', icon:'fa-keyboard', rating:4.9, reviews:189, inStock:true },
+  { id:'p3', name:'Wireless Gaming Mouse', desc:'20000 DPI sensor, 70hr battery', price:59.99, oldPrice:70.99, cat:'Input', badge:'-15%', badgeType:'pct', icon:'fa-mouse', rating:4.7, reviews:312, inStock:true },
+  { id:'p4', name:'4K Gaming Monitor', desc:'144Hz IPS, 1ms response time', price:399.99, oldPrice:null, cat:'Display', badge:'HOT', badgeType:'hot', icon:'fa-desktop', rating:4.9, reviews:156, inStock:true },
+  { id:'p5', name:'Elite Controller', desc:'Customizable buttons and paddles', price:149.99, oldPrice:187.99, cat:'Accessories', badge:'-20%', badgeType:'pct', icon:'fa-gamepad', rating:4.8, reviews:94, inStock:true },
+  { id:'p6', name:'Gaming Chair Pro', desc:'Ergonomic design, lumbar support', price:299.99, oldPrice:null, cat:'Accessories', badge:'SALE', badgeType:'sale', icon:'fa-chair', rating:4.6, reviews:201, inStock:true }
+];
+products = defaultProducts;
+
+function renderProducts(filtered) {
+  const grid = document.getElementById('productGrid');
+  const list = filtered || getFiltered();
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-muted)"><i class="fas fa-search" style="font-size:2.5rem;opacity:.3;display:block;margin-bottom:1rem"></i><p>No products found</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((p, i) => `
+    <div class="product-card" style="animation-delay:${i*0.06}s" onclick="openProductModal('${p.id}')">
+      <div class="product-img">
+        <i class="fas ${p.icon} product-img-icon"></i>
+        ${p.badge ? `<span class="product-badge badge-${p.badgeType}">${p.badge}</span>` : ''}
+        <div class="product-wishlist ${wishlist.includes(p.id)?'active':''}" onclick="toggleWishlist(event,'${p.id}')">
+          <i class="fas fa-heart"></i>
+        </div>
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-meta">
+          <div>
+            <div class="product-price">$${p.price.toFixed(2)}</div>
+            ${p.oldPrice ? `<div class="product-old-price">$${p.oldPrice.toFixed(2)}</div>` : ''}
+          </div>
+          <div class="product-rating"><i class="fas fa-star"></i> ${p.rating} (${p.reviews})</div>
+        </div>
+        <button class="product-add" onclick="event.stopPropagation();addToCart('${p.id}')">
+          <i class="fas fa-cart-plus"></i> Add to Cart
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput')?.value.toLowerCase() || '';
+  const sort = document.getElementById('sortSelect')?.value || 'default';
+  let list = products.filter(p => {
+    const matchCat  = activeFilter === 'all' || p.cat === activeFilter;
+    const matchText = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return matchCat && matchText;
+  });
+  if (sort === 'price-asc')  list = [...list].sort((a,b) => a.price-b.price);
+  if (sort === 'price-desc') list = [...list].sort((a,b) => b.price-a.price);
+  if (sort === 'name-asc')   list = [...list].sort((a,b) => a.name.localeCompare(b.name));
+  if (sort === 'rating-desc')list = [...list].sort((a,b) => b.rating-a.rating);
+  return list;
+}
+
+function filterProducts() { renderProducts(); }
+function setFilter(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+/* ================================================================
+   PRODUCT MODAL
+   ================================================================ */
+function openProductModal(id) {
+  const p = products.find(x => x.id === id || x.id == id);
+  if (!p) return;
+  pmCurrentProduct = p; pmQty = 1;
+  document.getElementById('pmImg').innerHTML   = `<i class="fas ${p.icon}"></i>`;
+  document.getElementById('pmCat').textContent  = p.cat;
+  document.getElementById('pmName').textContent = p.name;
+  document.getElementById('pmPrice').textContent= `$${p.price.toFixed(2)}`;
+  document.getElementById('pmDesc').textContent = p.desc;
+  document.getElementById('pmRating').textContent = p.rating;
+  document.getElementById('pmReviews').textContent = p.reviews;
+  document.getElementById('pmQty').textContent  = pmQty;
+  openModal('productModal');
+}
+function pmQtyChange(d) { pmQty = Math.max(1, pmQty + d); document.getElementById('pmQty').textContent = pmQty; }
+function pmAddToCart() {
+  if (!pmCurrentProduct) return;
+  for (let i = 0; i < pmQty; i++) addToCart(pmCurrentProduct.id, false);
+  toast(`Added ${pmQty}x ${pmCurrentProduct.name} to cart`, 'success');
+  closeModal('productModal'); updateCartUI();
+}
+function pmWishlist() { if (!pmCurrentProduct) return; toggleWishlistById(pmCurrentProduct.id); }
+
+/* ================================================================
+   WISHLIST
+   ================================================================ */
+function toggleWishlist(e, id) { e.stopPropagation(); toggleWishlistById(id); renderProducts(); }
+function toggleWishlistById(id) {
+  const idx = wishlist.indexOf(id);
+  if (idx === -1) { wishlist.push(id); toast('Added to wishlist', 'success'); }
+  else            { wishlist.splice(idx,1); toast('Removed from wishlist', 'info'); }
+  localStorage.setItem('heo_wishlist', JSON.stringify(wishlist));
+}
+function openWishlist() {
+  if (!wishlist.length) { toast('Your wishlist is empty', 'info'); return; }
+  activeFilter = 'all';
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  const list = products.filter(p => wishlist.includes(p.id) || wishlist.includes(String(p.id)));
+  renderProducts(list);
+  document.getElementById('offers').scrollIntoView({behavior:'smooth'});
+  closeAll();
+  toast(`Showing ${list.length} wishlist item(s)`, 'info');
+}
+
+/* ================================================================
+   CART
+   ================================================================ */
+function addToCart(id, showToast = true) {
+  const p = products.find(x => x.id === id || x.id == id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id: p.id, name: p.name, price: p.price, icon: p.icon, qty: 1 });
+  localStorage.setItem('heo_cart', JSON.stringify(cart));
+  updateCartUI();
+  if (showToast) toast(`${p.name} added to cart`, 'success');
+}
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  localStorage.setItem('heo_cart', JSON.stringify(cart));
+  updateCartUI(); renderCartItems();
+}
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else { localStorage.setItem('heo_cart', JSON.stringify(cart)); updateCartUI(); renderCartItems(); }
+}
+function updateCartUI() {
+  const total = cart.reduce((a,c) => a+c.qty, 0);
+  const el    = document.getElementById('cartCount');
+  el.textContent = total;
+  el.classList.add('bump');
+  setTimeout(() => el.classList.remove('bump'), 400);
+}
+function renderCartItems() {
+  const wrap  = document.getElementById('cartItemsWrap');
+  const empty = document.getElementById('cartEmpty');
+  if (!cart.length) {
+    wrap.innerHTML = ''; wrap.appendChild(empty); empty.style.display = '';
+    ['cartSubtotal','cartDiscount','cartTotalVal'].forEach((id,i) => {
+      document.getElementById(id).textContent = i===1 ? '-$0.00' : '$0.00';
+    });
+    return;
+  }
+  const subtotal = cart.reduce((a,c) => a + c.price*c.qty, 0);
+  const discount = promoApplied ? subtotal * promoApplied : 0;
+  const total    = subtotal - discount;
+  wrap.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div class="cart-item-thumb"><i class="fas ${c.icon}"></i></div>
+      <div class="cart-item-body">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-price">$${(c.price * c.qty).toFixed(2)}</div>
+        <div class="cart-item-controls">
+          <div class="qty-btn" onclick="changeQty('${c.id}',-1)"><i class="fas fa-minus"></i></div>
+          <span class="qty-val">${c.qty}</span>
+          <div class="qty-btn" onclick="changeQty('${c.id}',1)"><i class="fas fa-plus"></i></div>
+          <i class="fas fa-trash cart-remove" onclick="removeFromCart('${c.id}')"></i>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('cartSubtotal').textContent = `$${subtotal.toFixed(2)}`;
+  document.getElementById('cartDiscount').textContent  = `-$${discount.toFixed(2)}`;
+  document.getElementById('cartTotalVal').textContent  = `$${total.toFixed(2)}`;
+}
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  const pct  = PROMOS[code];
+  if (pct) { promoApplied = pct; toast(`Promo applied! ${(pct*100).toFixed(0)}% discount`, 'success'); renderCartItems(); }
+  else       toast('Invalid promo code', 'error');
+}
+async function checkout() {
+  if (!cart.length) { toast('Your cart is empty', 'warning'); return; }
+  if (!sbClient || !currentUser) { toast('Please login to checkout', 'warning'); openLoginModal(); return; }
+  const subtotal = cart.reduce((a,c) => a + c.price*c.qty, 0);
+  const discount = promoApplied ? subtotal * promoApplied : 0;
+  const { error } = await sbClient.from('orders').insert([{
+    user_id: currentUser.id, items: cart, total: subtotal - discount,
+    promo_code: promoApplied ? document.getElementById('promoInput').value.trim().toUpperCase() : null, discount
+  }]);
+  if (!error) {
+    cart = []; promoApplied = null;
+    localStorage.setItem('heo_cart', JSON.stringify(cart));
+    updateCartUI(); renderCartItems(); closeCart();
+    toast('Order placed successfully!', 'success');
+  } else toast('Checkout failed. Try again.', 'error');
+}
+
+/* ================================================================
+   VOUCHES
+   ================================================================ */
+function renderVouches() {
+  const grid = document.getElementById('vouchGrid');
+  const list = reviews.length ? reviews : defaultReviews;
+  grid.innerHTML = list.map((r, i) => `
+    <div class="vouch-card reveal" style="transition-delay:${i*0.1}s">
+      <div class="vouch-top">
+        <div class="vouch-avatar">${r.initials}</div>
+        <div><div class="vouch-name">${r.name}</div><div class="vouch-handle">${r.handle}</div></div>
+      </div>
+      <div class="vouch-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      <p class="vouch-text">${r.text}</p>
+      <div class="vouch-date">${r.date || ''}</div>
+    </div>
+  `).join('');
+  checkReveal();
+}
+
+/* ================================================================
+   CONTACT
+   ================================================================ */
+async function submitContact(e) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById('cfName').value + ' ' + document.getElementById('cfLast').value,
+    email: document.getElementById('cfEmail').value,
+    subject: document.getElementById('cfSubject').value,
+    message: document.getElementById('cfMessage').value
+  };
+  if (sbClient) {
+    const { error } = await sbClient.from('messages').insert([payload]);
+    if (!error) { toast('Message sent successfully!', 'success'); document.getElementById('contactForm').reset(); }
+    else toast('Failed to send message', 'error');
+  } else { toast('Message sent! (Demo mode)', 'success'); document.getElementById('contactForm').reset(); }
+}
+
+/* ================================================================
+   AUTH — Login / Register / Logout
+   ================================================================ */
+async function loginUser() {
+  if (!sbClient) { toast('Please configure Supabase first', 'warning'); return; }
+  const email = document.getElementById('loginEmail').value;
+  const pass  = document.getElementById('loginPass').value;
+  if (!email || !pass) { toast('Please fill all fields', 'warning'); return; }
+  const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+  if (error) { toast(error.message, 'error'); return; }
+  setUser(data.user);
+  closeModal('loginModal');
+  toast('Welcome back!', 'success');
+}
+
+async function registerUser() {
+  if (!sbClient) { toast('Please configure Supabase first', 'warning'); return; }
+  const first = document.getElementById('regFirst').value;
+  const last  = document.getElementById('regLast').value;
+  const email = document.getElementById('regEmail').value;
+  const pass  = document.getElementById('regPass').value;
+  if (!first || !email || !pass) { toast('Please fill all required fields', 'warning'); return; }
+  const { data, error } = await sbClient.auth.signUp({ email, password: pass });
+  if (error) { toast(error.message, 'error'); return; }
+  if (data.user) {
+    await sbClient.from('profiles').upsert([{ id: data.user.id, first_name: first, last_name: last, email }]);
+    setUser(data.user, first, last);
+  }
+  closeModal('signupModal');
+  toast('Account created! Welcome!', 'success');
+}
+
+async function logout() {
+  if (sbClient) await sbClient.auth.signOut();
+  clearUser();
+  toast('Logged out successfully', 'info');
+}
+
+/* Show logged-in UI, hide logged-out UI */
+function setUser(user, first, last) {
+  currentUser = user;
+  const name     = first || user.user_metadata?.first_name || user.email?.split('@')[0] || 'User';
+  const lname    = last  || user.user_metadata?.last_name  || '';
+  const initials = ((name[0] || '') + (lname[0] || '')).toUpperCase() || 'U';
+
+  // Nav: hide login/signup, show user menu + logout
+  document.getElementById('authButtons').classList.add('hidden');
+  document.getElementById('userMenuWrap').classList.remove('hidden');
+  document.getElementById('userMenuWrap').style.display = 'flex';
+  document.getElementById('settingsBtn').classList.remove('hidden');
+
+  // Mobile nav
+  document.getElementById('mobAuthLoggedOut').classList.add('hidden');
+  document.getElementById('mobAuthLoggedIn').classList.remove('hidden');
+
+  document.getElementById('userAvatar').textContent = initials;
+  document.getElementById('ddName').textContent  = `${name} ${lname}`.trim();
+  document.getElementById('ddEmail').textContent = user.email || '';
+}
+
+/* Show logged-out UI, hide logged-in UI */
+function clearUser() {
+  currentUser = null;
+
+  // Nav: show login/signup, hide user menu
+  document.getElementById('authButtons').classList.remove('hidden');
+  document.getElementById('userMenuWrap').classList.add('hidden');
+  document.getElementById('settingsBtn').classList.add('hidden');
+
+  // Mobile nav
+  document.getElementById('mobAuthLoggedOut').classList.remove('hidden');
+  document.getElementById('mobAuthLoggedIn').classList.add('hidden');
+}
+
+async function socialAuth(provider) {
+  if (!sbClient) { toast('Supabase not configured', 'warning'); return; }
+  const { error } = await sbClient.auth.signInWithOAuth({ provider });
+  if (error) toast(error.message, 'error');
+}
+
+async function forgotPassword() {
+  const email = document.getElementById('loginEmail').value;
+  if (!email) { toast('Enter your email first', 'warning'); return; }
+  if (!sbClient) { toast('Supabase not configured', 'warning'); return; }
+  const { error } = await sbClient.auth.resetPasswordForEmail(email);
+  if (!error) toast('Reset email sent!', 'success');
+  else toast(error.message, 'error');
+}
+
+/* ================================================================
+   MODAL HELPERS for auth switching
+   ================================================================ */
+function openLoginModal() { closeModal('signupModal'); openModal('loginModal'); }
+function openSignupModal() { closeModal('loginModal'); openModal('signupModal'); }
+function switchToSignup() { closeModal('loginModal'); openModal('signupModal'); }
+function switchToLogin()  { closeModal('signupModal'); openModal('loginModal'); }
+
+/* ================================================================
+   SETTINGS
+   ================================================================ */
+function openSettings() {
+  const s = settings;
+  setVal('sStoreName', s.storeName || 'Heo-Shop');
+  setVal('sTagline',   s.tagline   || 'Your trusted gaming partner since 2020.');
+  setVal('sAboutText', s.aboutText || '');
+  setVal('sStatCust',  s.statCustomers || '12,000+');
+  setVal('sStatProd',  s.statProducts  || '500+');
+  setVal('sEmail',     s.contactEmail   || '');
+  setVal('sDiscord',   s.contactDiscord || '');
+  setVal('sTwitter',   s.contactTwitter || '');
+  setVal('sTicker',    s.tickerText     || '');
+  setVal('sLinkDiscord',  s.linkDiscord  || '');
+  setVal('sLinkTwitter',  s.linkTwitter  || '');
+  setVal('sLinkInstagram',s.linkInstagram|| '');
+  setVal('sLinkYoutube',  s.linkYoutube  || '');
+  setVal('sLinkTiktok',   s.linkTiktok   || '');
+  setVal('sHeroTitle', s.heroTitle || '');
+  setVal('sHeroSub',   s.heroSub   || '');
+  setVal('sHeroBadge', s.heroBadge || '');
+  setVal('sSbUrl', s.sbUrl || 'https://hzvbjzmugyqxfjawukng.supabase.co');
+  setVal('sSbKey', s.sbKey || '');
+  if (s.accentColor) document.getElementById('sAccentColor').value = s.accentColor;
+  openModal('settingsModal');
+}
+
+function setVal(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
+
+async function saveSettings() {
+  const s = {
+    storeName: document.getElementById('sStoreName').value,
+    tagline:   document.getElementById('sTagline').value,
+    aboutText: document.getElementById('sAboutText').value,
+    statCustomers: document.getElementById('sStatCust').value,
+    statProducts:  document.getElementById('sStatProd').value,
+    contactEmail:   document.getElementById('sEmail').value,
+    contactDiscord: document.getElementById('sDiscord').value,
+    contactTwitter: document.getElementById('sTwitter').value,
+    tickerText:     document.getElementById('sTicker').value,
+    linkDiscord:    document.getElementById('sLinkDiscord').value,
+    linkTwitter:    document.getElementById('sLinkTwitter').value,
+    linkInstagram:  document.getElementById('sLinkInstagram').value,
+    linkYoutube:    document.getElementById('sLinkYoutube').value,
+    linkTiktok:     document.getElementById('sLinkTiktok').value,
+    heroTitle:  document.getElementById('sHeroTitle').value,
+    heroSub:    document.getElementById('sHeroSub').value,
+    heroBadge:  document.getElementById('sHeroBadge').value,
+    sbUrl:      document.getElementById('sSbUrl').value,
+    sbKey:      document.getElementById('sSbKey').value,
+    accentColor:   document.getElementById('sAccentColor').value,
+    showParticles: document.getElementById('sShowParticles').checked,
+    animCards:     document.getElementById('sAnimCards').checked,
+    showTicker:    document.getElementById('sShowTicker').checked
+  };
+  Object.assign(settings, s);
+  localStorage.setItem('heo_settings', JSON.stringify(settings));
+  applySettings(s);
+  if (sbClient && s.sbUrl && s.sbKey) {
+    const payload = {
+      store_name: s.storeName, tagline: s.tagline, about_text: s.aboutText,
+      hero_title: s.heroTitle, hero_sub: s.heroSub, hero_badge: s.heroBadge,
+      contact_email: s.contactEmail, contact_discord: s.contactDiscord,
+      contact_twitter: s.contactTwitter, link_discord: s.linkDiscord,
+      link_twitter: s.linkTwitter, link_instagram: s.linkInstagram,
+      link_youtube: s.linkYoutube, link_tiktok: s.linkTiktok,
+      ticker_text: s.tickerText, stat_customers: s.statCustomers,
+      stat_products: s.statProducts
+    };
+    await sbClient.from('settings').upsert([{ id:1, ...payload }]);
+  }
+  if (s.sbUrl && s.sbKey) initSupabase();
+  closeModal('settingsModal');
+  toast('Settings saved!', 'success');
+}
+
+function applySettings(s) {
+  if (!s) return;
+  if (s.storeName) {
+    ['navStoreName','footerStoreName','footerCopyName'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.textContent = s.storeName;
+    });
+    document.title = `${s.storeName} | Premium Gaming Store`;
+  }
+  if (s.tagline)       setText('footerTagline', s.tagline);
+  if (s.aboutText)     setText('aboutText', s.aboutText);
+  if (s.heroTitle)     setText('heroTitle', s.heroTitle);
+  if (s.heroSub)       setText('heroSub', s.heroSub);
+  if (s.heroBadge)     setText('heroBadgeText', s.heroBadge);
+  if (s.statCustomers) setText('statCustomers', s.statCustomers);
+  if (s.statProducts)  setText('statProducts', s.statProducts);
+  if (s.contactEmail)  setText('contactEmail', s.contactEmail);
+  if (s.contactDiscord)setText('contactDiscord', s.contactDiscord);
+  if (s.contactTwitter)setText('contactTwitter', s.contactTwitter);
+  if (s.linkDiscord)   setHref('linkDiscord', s.linkDiscord);
+  if (s.linkTwitter)   setHref('linkTwitter', s.linkTwitter);
+  if (s.linkInstagram) setHref('linkInstagram', s.linkInstagram);
+  if (s.linkYoutube)   setHref('linkYoutube', s.linkYoutube);
+  if (s.linkTiktok)    setHref('linkTiktok', s.linkTiktok);
+  if (s.accentColor) {
+    document.documentElement.style.setProperty('--primary', s.accentColor);
+    const hex = document.getElementById('accentHex'); if (hex) hex.textContent = s.accentColor;
+  }
+  if (s.showTicker === false) {
+    const tw = document.querySelector('.ticker-wrap'); if (tw) tw.style.display = 'none';
+  }
+}
+
+function setText(id, val) { const el = document.getElementById(id); if (el && val) el.textContent = val; }
+function setHref(id, val) { const el = document.getElementById(id); if (el && val) el.href = val; }
+function previewAccent(val) {
+  document.documentElement.style.setProperty('--primary', val);
+  document.getElementById('accentHex').textContent = val;
+}
+function toggleAccordion(trigger) {
+  const body = trigger.nextElementSibling;
+  const isOpen = trigger.classList.contains('open');
+  trigger.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+function copySQL() {
+  const sql = document.getElementById('sqlPreview').textContent;
+  navigator.clipboard.writeText(sql).then(() => toast('SQL schema copied!', 'success'));
+}
+
+/* ================================================================
+   MODAL SYSTEM
+   ================================================================ */
+function openModal(id) {
+  document.getElementById(id)?.classList.add('show');
+  document.getElementById('overlay')?.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('show');
+  if (!document.querySelector('.modal-overlay.show')) {
+    document.getElementById('overlay')?.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+function closeAll() {
+  document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+  closeCart(); closeMobileNav();
+  document.getElementById('overlay')?.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+/* ================================================================
+   CART DRAWER
+   ================================================================ */
+function openCart() {
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  renderCartItems();
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  if (!document.querySelector('.modal-overlay.show')) {
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+/* ================================================================
+   MOBILE NAV
+   ================================================================ */
+function openMobileNav() {
+  document.getElementById('mobileNav').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+  if (!document.querySelector('.modal-overlay.show') && !document.getElementById('cartDrawer').classList.contains('open')) {
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+function toast(msg, type = 'info', title) {
+  const stack = document.getElementById('toastStack');
+  const t = document.createElement('div');
+  const icons  = { success:'fa-check-circle', error:'fa-times-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+  const titles = { success:'Success', error:'Error', warning:'Warning', info:'Info' };
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `
+    <i class="fas ${icons[type]||icons.info} toast-icon ${type}"></i>
+    <div class="toast-body">
+      <div class="toast-title">${title || titles[type]}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <i class="fas fa-times toast-close" onclick="dismissToast(this.parentElement)"></i>
+  `;
+  stack.appendChild(t);
+  setTimeout(() => dismissToast(t), 4000);
+}
+function dismissToast(el) {
+  if (!el) return;
+  el.classList.add('out');
+  setTimeout(() => { if (el && el.parentNode) el.parentNode.removeChild(el); }, 300);
+}
+
+/* Live orders ticker */
+setInterval(() => {
+  const el = document.getElementById('liveOrders');
+  if (el) el.textContent = Math.floor(Math.random() * 80 + 200);
+}, 5000);
+
+/* ================================================================
+   REVIEW MODAL
+   ================================================================ */
+let selectedRating = 0;
+
+function initStarPicker() {
+  const stars = document.querySelectorAll('#starPicker i');
+  stars.forEach(star => {
+    star.addEventListener('mouseenter', () => {
+      const val = +star.dataset.val;
+      stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= val));
+    });
+    star.addEventListener('mouseleave', () => {
+      stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= selectedRating));
+    });
+    star.addEventListener('click', () => {
+      selectedRating = +star.dataset.val;
+      stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= selectedRating));
+    });
+  });
+}
+
+async function submitReview() {
+  const first  = document.getElementById('rvFirst').value.trim();
+  const last   = document.getElementById('rvLast').value.trim();
+  const handle = document.getElementById('rvHandle').value.trim();
+  const text   = document.getElementById('rvText').value.trim();
+
+  if (!first)          { toast('Please enter your name', 'warning'); return; }
+  if (!selectedRating) { toast('Please select a star rating', 'warning'); return; }
+  if (!text)           { toast('Please write your review', 'warning'); return; }
+
+  const name     = `${first}${last ? ' '+last : ''}`;
+  const initials = (first[0] + (last ? last[0] : '')).toUpperCase();
+  const newReview = { initials, name, handle: handle || `@${first.toLowerCase()}`, rating: selectedRating, text, date: 'Just now' };
+
+  if (sbClient) {
+    const { error } = await sbClient.from('reviews').insert([{
+      author_name: name, author_handle: newReview.handle,
+      rating: selectedRating, content: text
+    }]);
+    if (error) { toast('Failed to submit review', 'error'); return; }
+  }
+
+  // Add to local list and re-render
+  reviews.unshift(newReview);
+  renderVouches();
+
+  // Reset form
+  document.getElementById('rvFirst').value  = '';
+  document.getElementById('rvLast').value   = '';
+  document.getElementById('rvHandle').value = '';
+  document.getElementById('rvText').value   = '';
+  selectedRating = 0;
+  document.querySelectorAll('#starPicker i').forEach(s => s.classList.remove('active'));
+
+  closeModal('reviewModal');
+  toast('Review submitted! Thank you 🎉', 'success');
+  document.getElementById('vouches').scrollIntoView({ behavior: 'smooth' });
+}
+
+bootApp();
+</script>
+</body>
+</html>
